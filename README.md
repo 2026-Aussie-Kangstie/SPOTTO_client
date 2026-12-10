@@ -1,56 +1,71 @@
-# Welcome to your Expo app 👋
+# SPOTTO!
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+**한 줄 소개:** 나의 동네 친구를 찾고 같이 활동하는 재밌는 방법
 
-## Get started
+## 데모 (예정)
 
-1. Install dependencies
+- 영어 시연 영상: (예정)
+- 설치 파일 / 웹 주소: (예정)
 
-   ```bash
-   npm install
-   ```
+## 핵심 기능
 
-2. Start the app
+- 지도 기반 소통
+- 번호판 콜렉션
 
-   ```bash
-   npx expo start
-   ```
+## 기술 스택
 
-In the output, you'll find options to open the app in a
+| 구분 | 사용 기술    |
+| ---- | ------------ |
+| 앱   | React Native |
+| 서버 | Nest.js      |
+| DB   | postgreSQL   |
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## 팀
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+| 이름   | 역할          |
+| ------ | ------------- |
+| 장하은 | 조장 · 백엔드 |
+| 윤기진 | 프론트엔드    |
+| 조세연 | 디자인        |
 
-## Get a fresh project
+## 문서
 
-When you're ready, run:
+문서는 이 레포의 `docs/` 폴더에 **파일**로 둡니다. 피그마·IA 시트 같은 원본 링크는 각 문서 파일 맨 위에 적습니다.
 
-```bash
-npm run reset-project
-```
+| 문서                 | 파일                                                     |
+| -------------------- | -------------------------------------------------------- |
+| 페르소나 · 이동 흐름 | [docs/01_persona-flow.md](docs/01_persona-flow.md)       |
+| IA                   | [docs/02_ia.md](docs/02_ia.md)                           |
+| DB 설계 (ERD)        | [docs/03_db.md](docs/03_db.md)                           |
+| 기능정의서 (예정)    | [docs/04_functional-spec.md](docs/04_functional-spec.md) |
+| 화면정의서 (예정)    | [docs/05_screen-spec.md](docs/05_screen-spec.md)         |
+| API 명세             | [docs/06_api.md](docs/06_api.md)                         |
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+## 이슈 말머리
 
-### Other setup steps
+이슈 제목은 아래 말머리(영어)로 시작하고, 제목은 한글로 씁니다. 라벨 이름도 `feat`, `design`, `plan`, `fix`로 같게 만듭니다. 커밋과 브랜치도 같은 단어를 씁니다. (예: 커밋 `feat: 상품 올리기 (F-04)`, 브랜치 `feat/F-04-item-upload`)
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+할 일 목록의 **모든 할 일은 이슈로 등록**하고, 팀 시트의 이슈 링크 칸에 주소를 적습니다. 분야가 디자인이면 `[Design]`, 기능구현·화면개발이면 `[Feat]`를 씁니다.
 
-## Learn more
+| 말머리     | 뜻         | 쓰는 때                                 | 제목 예시                         |
+| ---------- | ---------- | --------------------------------------- | --------------------------------- |
+| `[Feat]`   | 기능       | 기능별 작업. 기능 ID(작업 코드)와 함께  | [Feat] 상품 올리기                |
+| `[Design]` | 디자인수정 | 화면·디자인을 고칠 때                   | [Design] 상품 상세 하단 버튼 위치 |
+| `[Plan]`   | 기획변경   | 기능·범위·흐름이 바뀔 때                | [Plan] 채팅을 2차로 미룸          |
+| `[Fix]`    | 트러블슈팅 | 문제를 해결했을 때 (문제 → 원인 → 해결) | [Fix] 읽음 표시가 두 번 올라감    |
 
-To learn more about developing your project with Expo, look at the following resources:
+## 아키텍처 (예정)
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+<!-- 시스템 구성 그림 1장 -->
 
-## Join the community
+## 테스트 (예정)
 
-Join our community of developers creating universal apps.
+<!-- 테스트를 먼저 작성한 사례, 자동 테스트 결과 -->
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## AI 활용 (예정)
+
+<!-- AI에 무엇을 맡기고 어떻게 검증했는지 -->
+
+## 트러블슈팅 (예정)
+
+<!-- [Fix] 이슈 링크 모음 -->
