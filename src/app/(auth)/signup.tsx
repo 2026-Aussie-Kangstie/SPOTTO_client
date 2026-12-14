@@ -51,10 +51,21 @@ export default function SignupScreen() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [testPassword, setTestPassword] = useState("");
+  const [error, setError] = useState("");
 
   const insets = useSafeAreaInsets();
 
   const isFilled = !!(id && email && password && testPassword);
+
+  const handleSubmit = async () => {
+    try {
+      if (password !== testPassword) {
+        setError("The passwords do not match.");
+      }
+    } catch (err) {
+      console.error();
+    }
+  };
 
   return (
     <ScrollView style={styles.screen}>
@@ -102,7 +113,11 @@ export default function SignupScreen() {
           </View>
         </View>
         <Pressable
-          style={[styles.btnLogin, !isFilled && styles.disabled]}
+          style={({ pressed }) => [
+            styles.btnLogin,
+            !isFilled && styles.disabled,
+            pressed && styles.pressed,
+          ]}
           disabled={!isFilled}
         >
           <Text style={[styles.btnText, !isFilled && styles.disabledText]}>
@@ -206,5 +221,8 @@ const styles = StyleSheet.create({
   },
   disabledText: {
     color: "#999999",
+  },
+  pressed: {
+    opacity: 0.7,
   },
 });
