@@ -1,3 +1,4 @@
+import { InputField } from "@/components/common/input-field";
 import { Colors, Fonts } from "@/constants/theme";
 import { useState } from "react";
 import {
@@ -5,49 +6,9 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-
-interface TextInputProps {
-  label: string;
-  placeholder: string;
-  value: string;
-  setter: (text: string) => void;
-  note?: string;
-  secure?: boolean;
-  error?: string;
-}
-function InputField({
-  label,
-  value,
-  placeholder,
-  setter,
-  note,
-  secure = false,
-  error,
-}: TextInputProps) {
-  return (
-    <View style={styles.wrapInput}>
-      <Text style={styles.inputLabel}>{label}</Text>
-      <View style={styles.inputNoticeWrap}>
-        <TextInput
-          style={styles.input}
-          placeholder={placeholder}
-          placeholderTextColor={"#666"}
-          accessibilityLabel={label}
-          value={value}
-          onChangeText={setter}
-          autoCapitalize="none"
-          secureTextEntry={secure}
-        />
-        {!note ? null : <Text style={styles.notice}>{note}</Text>}
-        {!error ? null : <Text style={styles.error}>{error}</Text>}
-      </View>
-    </View>
-  );
-}
 
 export default function SignupScreen() {
   const [id, setId] = useState("");
@@ -172,40 +133,9 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.regular,
     fontSize: 16,
   },
-  wrapInput: {
-    alignItems: "flex-start",
-    gap: 8,
-    alignSelf: "stretch",
-  },
-  inputLabel: {
-    fontFamily: Fonts.medium,
-    fontSize: 14,
-    color: "#444",
-  },
-  input: {
-    padding: 12,
-    alignItems: "center",
-    fontFamily: Fonts.medium,
-    fontSize: 16,
-    borderWidth: 1,
-    borderColor: "#D9D9D9",
-    borderRadius: 12,
-    backgroundColor: "#FFF",
-    alignSelf: "stretch",
-  },
   wrapInputPassword: {
     alignItems: "flex-start",
     gap: 16,
-    alignSelf: "stretch",
-  },
-  notice: {
-    color: "#999",
-    fontFamily: Fonts.regular,
-    fontSize: 12,
-  },
-  inputNoticeWrap: {
-    alignItems: "flex-start",
-    gap: 4,
     alignSelf: "stretch",
   },
   btnLogin: {
@@ -232,9 +162,4 @@ const styles = StyleSheet.create({
   pressed: {
     opacity: 0.7,
   },
-  error: {
-    color: '#FF6435',
-    fontFamily: Fonts.medium,
-    fontSize: 12,
-  }
 });
