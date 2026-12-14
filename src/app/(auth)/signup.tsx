@@ -1,5 +1,6 @@
 import { InputField } from "@/components/common/input-field";
 import { Colors, Fonts } from "@/constants/theme";
+import { router } from "expo-router";
 import { useState } from "react";
 import {
   Pressable,
@@ -7,10 +8,12 @@ import {
   StyleSheet,
   Text,
   View,
+  useWindowDimensions,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function SignupScreen() {
+  const { height } = useWindowDimensions();
   const [id, setId] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -28,16 +31,23 @@ export default function SignupScreen() {
         return;
       }
       setError("");
+
+      router.replace("/(auth)/signin");
     } catch (err) {
       console.error();
     }
   };
 
   return (
-    <ScrollView style={styles.screen}>
+    <ScrollView
+      style={styles.screen}
+      contentContainerStyle={{ paddingBottom: insets.bottom }}
+    >
       <View style={styles.wrap}>
         <View style={styles.wrapTop}>
-          <View style={[styles.topBanner, { height: 220 + insets.top }]}></View>
+          <View
+            style={[styles.topBanner, { height: height * 0.24 + insets.top }]}
+          ></View>
           <View style={styles.signupInput}>
             <View style={styles.wrapText}>
               <Text style={styles.title}>Sign up</Text>

@@ -1,24 +1,25 @@
 import { InputField } from "@/components/common/input-field";
 import { Colors, Fonts } from "@/constants/theme";
+import { Image } from "expo-image";
 import { Link } from "expo-router";
 import { useState } from "react";
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+
 export default function SigninScreen() {
   const [id, setId] = useState("");
   const [password, setPassword] = useState("");
   const insets = useSafeAreaInsets();
   const isFilled = !!(id && password);
   return (
-    <ScrollView style={styles.screen}>
+    <ScrollView
+      style={[
+        styles.screen,
+        { paddingTop: insets.top, paddingBottom: insets.bottom },
+      ]}
+    >
       <View style={styles.wrap}>
-        <View style={[styles.topBanner, { height: 220 + insets.top }]}></View>
+        <View style={[styles.topBanner, { height: 220 }]}></View>
         <View style={styles.wrapBottom}>
           <View style={styles.signinInput}>
             <View style={styles.wrapText}>
@@ -76,7 +77,14 @@ export default function SigninScreen() {
             >
               or
             </Text>
-            <Pressable style={styles.googleLoginBtn}></Pressable>
+            <Pressable style={styles.googleLoginBtn}>
+              <Image
+                source={require("@/assets/images/google-icon.svg")}
+                style={{ width: 20, height: 20 }}
+                contentFit="contain"
+              />
+              <Text style={styles.googleLoginText}>Log in to Google</Text>
+            </Pressable>
           </View>
         </View>
       </View>
@@ -172,11 +180,16 @@ const styles = StyleSheet.create({
   googleLoginBtn: {
     padding: 12,
     alignItems: "flex-start",
-    gap: 10,
+    gap: 96,
     alignSelf: "stretch",
     borderWidth: 1,
     borderColor: "#D9D9D9",
     borderRadius: 12,
     flexDirection: "row",
+  },
+  googleLoginText: {
+    color: "#444",
+    fontFamily: Fonts.semiBold,
+    fontSize: 16,
   },
 });

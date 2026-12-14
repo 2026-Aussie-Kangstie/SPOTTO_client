@@ -41,6 +41,7 @@ export function InputField({
       <View style={styles.insetBox}>
         <Text style={styles.insetLabel}>{label}</Text>
         {input}
+        {error ? <Text style={styles.error}>{error}</Text> : null}
       </View>
     );
   }
@@ -109,7 +110,9 @@ const styles = StyleSheet.create({
   },
   insetInput: {
     alignSelf: "stretch",
-    color: "#666",
+    outlineStyle: "solid",
+    outlineWidth: 0,
+    color: "#000000",
     fontFamily: Fonts.medium,
     fontSize: 16,
   },
