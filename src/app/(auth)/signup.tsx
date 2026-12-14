@@ -1,6 +1,13 @@
 import { Colors, Fonts } from "@/constants/theme";
 import { useState } from "react";
-import { StyleSheet, Text, TextInput, View, ScrollView } from "react-native";
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 interface TextInputProps {
@@ -8,7 +15,8 @@ interface TextInputProps {
   placeholder: string;
   value: string;
   setter: (text: string) => void;
-  note: string | null;
+  note?: string;
+  secure?: boolean;
 }
 function InputField({
   label,
@@ -16,20 +24,24 @@ function InputField({
   placeholder,
   setter,
   note,
+  secure = false,
 }: TextInputProps) {
   return (
     <View style={styles.wrapInput}>
       <Text style={styles.inputLabel}>{label}</Text>
-      <TextInput
-        style={styles.input}
-        placeholder={placeholder}
-        placeholderTextColor={"#666"}
-        accessibilityLabel={label}
-        value={value}
-        onChangeText={setter}
-        autoCapitalize="none"
-      />
-      {!note ? null : <Text style={styles.notice}>{note}</Text>}
+      <View style={styles.inputNoticeWrap}>
+        <TextInput
+          style={styles.input}
+          placeholder={placeholder}
+          placeholderTextColor={"#666"}
+          accessibilityLabel={label}
+          value={value}
+          onChangeText={setter}
+          autoCapitalize="none"
+          secureTextEntry={secure}
+        />
+        {!note ? null : <Text style={styles.notice}>{note}</Text>}
+      </View>
     </View>
   );
 }
@@ -42,50 +54,61 @@ export default function SignupScreen() {
 
   const insets = useSafeAreaInsets();
 
+  const isFilled = !!(id && email && password && testPassword);
+
   return (
     <ScrollView style={styles.screen}>
-      <View style={styles.wrapTop}>
-        <View style={[styles.topBanner, { height: 220 + insets.top }]}></View>
-        <View style={styles.signupInput}>
-          <View style={styles.wrapText}>
-            <Text style={styles.title}>Sign up</Text>
-            <Text style={styles.titleNote}>
-              Please enter your email and password.
-            </Text>
-          </View>
-          <InputField
-            label="ID"
-            placeholder="Cho Seyeon"
-            value={id}
-            setter={setId}
-            note={null}
-          />
-          <InputField
-            label="email"
-            placeholder="d2514@e-mirim.hs.kr"
-            value={email}
-            setter={setEmail}
-            note={null}
-          />
-          <View style={styles.wrapInputPassword}>
+      <View style={styles.wrap}>
+        <View style={styles.wrapTop}>
+          <View style={[styles.topBanner, { height: 220 + insets.top }]}></View>
+          <View style={styles.signupInput}>
+            <View style={styles.wrapText}>
+              <Text style={styles.title}>Sign up</Text>
+              <Text style={styles.titleNote}>
+                Please enter your email and password.
+              </Text>
+            </View>
             <InputField
-              label="Password"
-              placeholder="**********"
-              value={password}
-              setter={setPassword}
-              note={
-                "Use a combination of uppercase, lowercase letters, and specialcharacters."
-              }
+              label="ID"
+              placeholder="Cho Seyeon"
+              value={id}
+              setter={setId}
             />
             <InputField
-              label="Test Password"
-              placeholder="**********"
-              value={testPassword}
-              setter={setTestPassword}
-              note={null}
+              label="email"
+              placeholder="d2514@e-mirim.hs.kr"
+              value={email}
+              setter={setEmail}
             />
+            <View style={styles.wrapInputPassword}>
+              <InputField
+                label="Password"
+                placeholder="**********"
+                value={password}
+                setter={setPassword}
+                note={
+                  "Use a combination of uppercase, lowercase letters, and specialcharacters."
+                }
+                secure={true}
+              />
+              <InputField
+                label="Test Password"
+                placeholder="**********"
+                value={testPassword}
+                setter={setTestPassword}
+                secure={true}
+              />
+            </View>
           </View>
         </View>
+        <Pressable
+          style={[styles.btnLogin, !isFilled && styles.disabled]}
+          disabled={!isFilled}
+        >
+          <Text style={[styles.btnText, !isFilled && styles.disabledText]}>
+            Next
+          </Text>
+        </Pressable>
       </View>
     </ScrollView>
   );
@@ -96,10 +119,13 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "white",
   },
-  wrapTop: {
+  wrap: {
     alignItems: "center",
-    gap: 24,
+    gap: 64,
     alignSelf: "stretch",
+  },
+  wrapTop: {
+    gap: 24,
   },
   topBanner: {
     backgroundColor: "#AADFFF",
@@ -154,5 +180,31 @@ const styles = StyleSheet.create({
     color: "#999",
     fontFamily: Fonts.regular,
     fontSize: 12,
+  },
+  inputNoticeWrap: {
+    alignItems: "flex-start",
+    gap: 4,
+    alignSelf: "stretch",
+  },
+  btnLogin: {
+    backgroundColor: Colors.primary[500],
+    paddingHorizontal: 12,
+    paddingVertical: 16,
+    alignSelf: "stretch",
+    marginHorizontal: 24,
+    borderRadius: 12,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  btnText: {
+    color: "#444",
+    fontFamily: Fonts.semiBold,
+    fontSize: 16,
+  },
+  disabled: {
+    backgroundColor: "#eeeeee",
+  },
+  disabledText: {
+    color: "#999999",
   },
 });
