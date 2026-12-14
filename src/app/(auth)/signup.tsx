@@ -1,6 +1,6 @@
 import { Colors, Fonts } from "@/constants/theme";
 import { useState } from "react";
-import { StyleSheet, Text, TextInput, View } from "react-native";
+import { StyleSheet, Text, TextInput, View, ScrollView } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 interface TextInputProps {
@@ -29,13 +29,7 @@ function InputField({
         onChangeText={setter}
         autoCapitalize="none"
       />
-      {!note ? (
-        null
-      ) : (
-        <Text style={styles.notice}>
-          {note}
-        </Text>
-      )}
+      {!note ? null : <Text style={styles.notice}>{note}</Text>}
     </View>
   );
 }
@@ -49,7 +43,7 @@ export default function SignupScreen() {
   const insets = useSafeAreaInsets();
 
   return (
-    <View style={styles.screen}>
+    <ScrollView style={styles.screen}>
       <View style={styles.wrapTop}>
         <View style={[styles.topBanner, { height: 220 + insets.top }]}></View>
         <View style={styles.signupInput}>
@@ -65,22 +59,24 @@ export default function SignupScreen() {
             value={id}
             setter={setId}
             note={null}
-            />
+          />
           <InputField
             label="email"
             placeholder="d2514@e-mirim.hs.kr"
             value={email}
             setter={setEmail}
             note={null}
-            />
+          />
           <View style={styles.wrapInputPassword}>
             <InputField
               label="Password"
               placeholder="**********"
               value={password}
               setter={setPassword}
-              note={'Use a combination of uppercase, lowercase letters, and specialcharacters.'}
-              />
+              note={
+                "Use a combination of uppercase, lowercase letters, and specialcharacters."
+              }
+            />
             <InputField
               label="Test Password"
               placeholder="**********"
@@ -91,7 +87,7 @@ export default function SignupScreen() {
           </View>
         </View>
       </View>
-    </View>
+    </ScrollView>
   );
 }
 
@@ -151,11 +147,12 @@ const styles = StyleSheet.create({
   },
   wrapInputPassword: {
     alignItems: "flex-start",
-    gap: 12,
+    gap: 16,
     alignSelf: "stretch",
   },
   notice: {
-    color: '#999',
-    fontFamily: Fonts.regular
-  }
+    color: "#999",
+    fontFamily: Fonts.regular,
+    fontSize: 12,
+  },
 });
