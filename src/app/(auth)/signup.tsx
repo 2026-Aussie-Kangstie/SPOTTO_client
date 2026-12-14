@@ -17,6 +17,7 @@ interface TextInputProps {
   setter: (text: string) => void;
   note?: string;
   secure?: boolean;
+  error?: string;
 }
 function InputField({
   label,
@@ -25,6 +26,7 @@ function InputField({
   setter,
   note,
   secure = false,
+  error,
 }: TextInputProps) {
   return (
     <View style={styles.wrapInput}>
@@ -41,6 +43,7 @@ function InputField({
           secureTextEntry={secure}
         />
         {!note ? null : <Text style={styles.notice}>{note}</Text>}
+        {!error ? null : <Text style={styles.error}>{error}</Text>}
       </View>
     </View>
   );
@@ -61,7 +64,9 @@ export default function SignupScreen() {
     try {
       if (password !== testPassword) {
         setError("The passwords do not match.");
+        return;
       }
+      setError("");
     } catch (err) {
       console.error();
     }
@@ -81,13 +86,13 @@ export default function SignupScreen() {
             </View>
             <InputField
               label="ID"
-              placeholder="Cho Seyeon"
+              placeholder="Fred Nurk"
               value={id}
               setter={setId}
             />
             <InputField
               label="email"
-              placeholder="d2514@e-mirim.hs.kr"
+              placeholder="@gmail.com"
               value={email}
               setter={setEmail}
             />
@@ -108,6 +113,7 @@ export default function SignupScreen() {
                 value={testPassword}
                 setter={setTestPassword}
                 secure={true}
+                error={error}
               />
             </View>
           </View>
@@ -119,6 +125,7 @@ export default function SignupScreen() {
             pressed && styles.pressed,
           ]}
           disabled={!isFilled}
+          onPress={handleSubmit}
         >
           <Text style={[styles.btnText, !isFilled && styles.disabledText]}>
             Next
@@ -225,4 +232,9 @@ const styles = StyleSheet.create({
   pressed: {
     opacity: 0.7,
   },
+  error: {
+    color: '#FF6435',
+    fontFamily: Fonts.medium,
+    fontSize: 12,
+  }
 });
