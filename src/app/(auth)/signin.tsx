@@ -16,10 +16,11 @@ export default function SigninScreen() {
 
   const handleLogin = async () => {
     try {
+      setError("");
       const { hasProfile } = await login(id, password);
       router.replace(hasProfile ? "/" : "/(onboarding)/location");
     } catch (err) {
-      console.error(err);
+      console.warn(err);
       setError(err instanceof Error ? err.message : "Login failed");
     }
   };

@@ -27,7 +27,7 @@ export default function SignupScreen() {
       await signup(id, email, password);
       router.replace("/(auth)/signin");
     } catch (err) {
-      console.error(err);
+      console.warn(err);
       setError(err instanceof Error ? err.message : "Sign up failed.");
     }
   };
@@ -39,7 +39,7 @@ export default function SignupScreen() {
     >
       <View style={styles.wrap}>
         <View style={styles.wrapTop}>
-          <View style={[styles.topBanner, { height: 220 + insets.top }]}></View>
+          <View style={[styles.topBanner, { height: 195 }]}></View>
           <View style={styles.signupInput}>
             <View style={styles.wrapText}>
               <Text style={styles.title}>Sign up</Text>
@@ -103,6 +103,7 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: "white",
+    paddingBottom: 24,
   },
   wrap: {
     alignItems: "center",
