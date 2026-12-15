@@ -1,7 +1,8 @@
+import { login } from "@/api/auth";
 import { InputField } from "@/components/common/input-field";
 import { Colors, Fonts } from "@/constants/theme";
 import { Image } from "expo-image";
-import { Link } from "expo-router";
+import { Link, router } from "expo-router";
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -9,8 +10,20 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 export default function SigninScreen() {
   const [id, setId] = useState("");
   const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
   const insets = useSafeAreaInsets();
   const isFilled = !!(id && password);
+
+  const handleLogin = async () => {
+    try {
+      const { hasProfile } = await login(id, password);
+      router.replace(hasProfile ? "/" : "/(onboarding)/location");
+    } catch (err) {
+      console.error(err);
+      setError(err instanceof Error ? err.message : "Login failed");
+    }
+  };
+
   return (
     <ScrollView
       style={[
@@ -40,7 +53,8 @@ export default function SigninScreen() {
                 setter={setPassword}
                 placeholder="*********"
                 variant="inset"
-                secure
+                secure={true}
+                error={error}
               />
             </View>
           </View>
@@ -53,7 +67,7 @@ export default function SigninScreen() {
                   pressed && styles.pressed,
                 ]}
                 disabled={!isFilled}
-                onPress={() => {}}
+                onPress={handleLogin}
               >
                 <Text
                   style={[styles.btnText, !isFilled && styles.disabledText]}

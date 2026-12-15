@@ -1,19 +1,12 @@
+import { signup } from "@/api/auth";
 import { InputField } from "@/components/common/input-field";
 import { Colors, Fonts } from "@/constants/theme";
 import { router } from "expo-router";
 import { useState } from "react";
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-  useWindowDimensions,
-} from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function SignupScreen() {
-  const { height } = useWindowDimensions();
   const [id, setId] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -31,10 +24,11 @@ export default function SignupScreen() {
         return;
       }
       setError("");
-
+      await signup(id, email, password);
       router.replace("/(auth)/signin");
     } catch (err) {
-      console.error();
+      console.error(err);
+      setError(err instanceof Error ? err.message : "Sign up failed.");
     }
   };
 
@@ -45,9 +39,7 @@ export default function SignupScreen() {
     >
       <View style={styles.wrap}>
         <View style={styles.wrapTop}>
-          <View
-            style={[styles.topBanner, { height: height * 0.24 + insets.top }]}
-          ></View>
+          <View style={[styles.topBanner, { height: 220 + insets.top }]}></View>
           <View style={styles.signupInput}>
             <View style={styles.wrapText}>
               <Text style={styles.title}>Sign up</Text>
