@@ -1,0 +1,168 @@
+import { signup } from "@/api/auth";
+import { InputField } from "@/components/common/input-field";
+import { Colors, Fonts } from "@/constants/theme";
+import { router } from "expo-router";
+import { useState } from "react";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+export default function SignupScreen() {
+  const [id, setId] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [testPassword, setTestPassword] = useState("");
+  const [error, setError] = useState("");
+
+  const insets = useSafeAreaInsets();
+
+  const isFilled = !!(id && email && password && testPassword);
+
+  const handleSubmit = async () => {
+    try {
+      if (password !== testPassword) {
+        setError("The passwords do not match.");
+        return;
+      }
+      setError("");
+      await signup(id, email, password);
+      router.replace("/(auth)/signin");
+    } catch (err) {
+      console.warn(err);
+      setError(err instanceof Error ? err.message : "Sign up failed.");
+    }
+  };
+
+  return (
+    <ScrollView
+      style={styles.screen}
+      contentContainerStyle={{ paddingBottom: insets.bottom }}
+    >
+      <View style={styles.wrap}>
+        <View style={styles.wrapTop}>
+          <View style={[styles.topBanner, { height: 195 }]}></View>
+          <View style={styles.signupInput}>
+            <View style={styles.wrapText}>
+              <Text style={styles.title}>Sign up</Text>
+              <Text style={styles.titleNote}>
+                Please enter your email and password.
+              </Text>
+            </View>
+            <InputField
+              label="ID"
+              placeholder="Fred Nurk"
+              value={id}
+              setter={setId}
+            />
+            <InputField
+              label="email"
+              placeholder="@gmail.com"
+              value={email}
+              setter={setEmail}
+            />
+            <View style={styles.wrapInputPassword}>
+              <InputField
+                label="Password"
+                placeholder="**********"
+                value={password}
+                setter={setPassword}
+                note={
+                  "Use a combination of uppercase, lowercase letters, and specialcharacters."
+                }
+                secure={true}
+              />
+              <InputField
+                label="Test Password"
+                placeholder="**********"
+                value={testPassword}
+                setter={setTestPassword}
+                secure={true}
+                error={error}
+              />
+            </View>
+          </View>
+        </View>
+        <Pressable
+          style={({ pressed }) => [
+            styles.btnLogin,
+            !isFilled && styles.disabled,
+            pressed && styles.pressed,
+          ]}
+          disabled={!isFilled}
+          onPress={handleSubmit}
+        >
+          <Text style={[styles.btnText, !isFilled && styles.disabledText]}>
+            Next
+          </Text>
+        </Pressable>
+      </View>
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+    backgroundColor: "white",
+    paddingBottom: 24,
+  },
+  wrap: {
+    alignItems: "center",
+    gap: 64,
+    alignSelf: "stretch",
+  },
+  wrapTop: {
+    gap: 24,
+  },
+  topBanner: {
+    backgroundColor: "#AADFFF",
+    alignSelf: "stretch",
+  },
+  signupInput: {
+    alignSelf: "stretch",
+    paddingHorizontal: 24,
+    gap: 32,
+  },
+  wrapText: {
+    alignItems: "flex-start",
+    gap: 9,
+  },
+  title: {
+    color: Colors.primary[500],
+    fontFamily: Fonts.semiBold,
+    fontSize: 32,
+  },
+  titleNote: {
+    color: "#444",
+    fontFamily: Fonts.regular,
+    fontSize: 16,
+  },
+  wrapInputPassword: {
+    alignItems: "flex-start",
+    gap: 16,
+    alignSelf: "stretch",
+  },
+  btnLogin: {
+    backgroundColor: Colors.primary[500],
+    paddingHorizontal: 12,
+    paddingVertical: 16,
+    alignSelf: "stretch",
+    marginHorizontal: 24,
+    borderRadius: 12,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  btnText: {
+    color: "#444",
+    fontFamily: Fonts.semiBold,
+    fontSize: 16,
+  },
+  disabled: {
+    backgroundColor: "#eeeeee",
+  },
+  disabledText: {
+    color: "#999999",
+  },
+  pressed: {
+    opacity: 0.7,
+  },
+});

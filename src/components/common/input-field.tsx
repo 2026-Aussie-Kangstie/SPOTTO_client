@@ -1,0 +1,119 @@
+import { Fonts } from "@/constants/theme";
+import { StyleSheet, Text, TextInput, View } from "react-native";
+
+interface InputFieldProps {
+  label: string;
+  placeholder: string;
+  value: string;
+  setter: (text: string) => void;
+  note?: string;
+  error?: string;
+  secure?: boolean;
+  /** stacked: 라벨이 입력창 위 (회원가입) / inset: 라벨이 테두리 안 (로그인) */
+  variant?: "stacked" | "inset";
+}
+
+export function InputField({
+  label,
+  placeholder,
+  value,
+  setter,
+  note,
+  error,
+  secure = false,
+  variant = "stacked",
+}: InputFieldProps) {
+  const input = (
+    <TextInput
+      style={variant === "stacked" ? styles.stackedInput : styles.insetInput}
+      placeholder={placeholder}
+      placeholderTextColor="#666"
+      accessibilityLabel={label}
+      value={value}
+      onChangeText={setter}
+      autoCapitalize="none"
+      secureTextEntry={secure}
+    />
+  );
+
+  if (variant === "inset") {
+    return (
+      <View style={styles.insetBox}>
+        <Text style={styles.insetLabel}>{label}</Text>
+        {input}
+        {error ? <Text style={styles.error}>{error}</Text> : null}
+      </View>
+    );
+  }
+
+  return (
+    <View style={styles.stacked}>
+      <Text style={styles.stackedLabel}>{label}</Text>
+      <View style={styles.inputNoticeWrap}>
+        {input}
+        {note ? <Text style={styles.notice}>{note}</Text> : null}
+        {error ? <Text style={styles.error}>{error}</Text> : null}
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  // stacked
+  stacked: {
+    alignSelf: "stretch",
+    gap: 8,
+  },
+  stackedLabel: {
+    color: "#444",
+    fontFamily: Fonts.medium,
+    fontSize: 14,
+  },
+  inputNoticeWrap: {
+    alignSelf: "stretch",
+    gap: 4,
+  },
+  stackedInput: {
+    alignSelf: "stretch",
+    padding: 12,
+    borderWidth: 1,
+    borderColor: "#D9D9D9",
+    borderRadius: 12,
+    backgroundColor: "#FFF",
+    fontFamily: Fonts.medium,
+    fontSize: 16,
+  },
+  notice: {
+    color: "#999",
+    fontFamily: Fonts.regular,
+    fontSize: 12,
+  },
+  error: {
+    color: "#FF6435",
+    fontFamily: Fonts.medium,
+    fontSize: 12,
+  },
+
+  // inset
+  insetBox: {
+    alignSelf: "stretch",
+    padding: 12,
+    gap: 8,
+    borderWidth: 1,
+    borderColor: "#D9D9D9",
+    borderRadius: 12,
+  },
+  insetLabel: {
+    color: "#999",
+    fontFamily: Fonts.regular,
+    fontSize: 12,
+  },
+  insetInput: {
+    alignSelf: "stretch",
+    outlineStyle: "solid",
+    outlineWidth: 0,
+    color: "#000000",
+    fontFamily: Fonts.medium,
+    fontSize: 16,
+  },
+});

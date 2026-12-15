@@ -1,0 +1,40 @@
+import { saveTokens } from "@/lib/token-storage";
+import { request } from "./client";
+
+export type SignupResponse = {
+  userId: string | number;
+};
+
+export type LoginResponse = {
+  accessToken: string;
+  refreshToken: string;
+  userId: string | number;
+  hasProfile: boolean;
+  hasPlate: boolean;
+};
+
+export type CheckIdResponse = {
+  available: boolean;
+};
+
+export function signup(id: string, email: string, password: string) {
+  return request<SignupResponse>("/auth/signup", {
+    method: "POST",
+    body: { id, email, password },
+  });
+}
+
+export async function login(id: string, password: string) {
+  const data = await request<LoginResponse>("/auth/login", {
+    method: "POST",
+    body: { id, password },
+  });
+  await saveTokens(data.accessToken, data.refreshToken);
+  return data;
+}
+
+export function checkId(id: string) {
+  return request<CheckIdResponse>(
+    `/auth/check-id?id=${encodeURIComponent(id)}`,
+  );
+}

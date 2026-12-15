@@ -1,0 +1,158 @@
+import { Colors, Fonts } from "@/constants/theme";
+import { OnboardingContext } from "@/context/onboarding";
+import { Href, router, Stack, usePathname } from "expo-router";
+import { useState } from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import Animated from "react-native-reanimated";
+
+export default function SetProfileScreen() {
+  const pathname = usePathname();
+
+  const [location, setLocation] = useState("");
+  const [state, setState] = useState("");
+  const [nickname, setNickname] = useState("");
+  const [hobby, setHobby] = useState("");
+
+  const steps: Record<string, { step: number; isFilled: boolean; next: Href }> =
+    {
+      "/location": {
+        step: 1,
+        isFilled: !!(state && location),
+        next: "/nickname",
+      },
+      "/nickname": { step: 2, isFilled: !!nickname.trim(), next: "/hobby" },
+      "/hobby": { step: 3, isFilled: !!hobby, next: "/" },
+    } as const;
+  const current = steps[pathname] ?? steps["/location"];
+
+  const handleNext = async () => {
+    try {
+      //fetch ㅇ녀결
+      router.push(current.next);
+    } catch {}
+  };
+
+  return (
+    <OnboardingContext.Provider
+      value={{
+        location,
+        setLocation,
+        state,
+        setState,
+        nickname,
+        setNickname,
+        hobby,
+        setHobby,
+      }}
+    >
+      <View style={styles.screen}>
+        <View style={styles.content}>
+          <View style={styles.wrapTop}>
+            <View>
+              <View style={styles.topBanner}></View>
+              <View style={styles.track}>
+                <Animated.View
+                  style={[
+                    styles.fill,
+                    {
+                      width: `${(current.step / 3) * 100}%`,
+                      transitionProperty: "width",
+                      transitionDuration: 300,
+                    },
+                  ]}
+                ></Animated.View>
+              </View>
+            </View>
+            <View style={styles.body}>
+              <Stack
+                screenOptions={{
+                  headerShown: false,
+                  contentStyle: { backgroundColor: "#FFFFFF" },
+                  animation: "fade",
+                }}
+              />
+            </View>
+          </View>
+          <Pressable
+            style={({ pressed }) => [
+              styles.btnLogin,
+              !current.isFilled && styles.disabled,
+              pressed && styles.pressed,
+            ]}
+            disabled={!current.isFilled}
+            onPress={handleNext}
+          >
+            <Text
+              style={[styles.btnText, !current.isFilled && styles.disabledText]}
+            >
+              Next
+            </Text>
+          </Pressable>
+        </View>
+      </View>
+    </OnboardingContext.Provider>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+    backgroundColor: "#FFFFFF",
+    paddingBottom: 24,
+  },
+  content: {
+    flex: 1,
+    gap: 226,
+    alignSelf: "stretch",
+  },
+  topBanner: {
+    height: 220,
+    alignSelf: "stretch",
+    backgroundColor: "#AADFFF",
+  },
+  wrapTop: {
+    flex: 1,
+    gap: 24,
+    alignSelf: "stretch",
+  },
+  body: {
+    flex: 1,
+    paddingHorizontal: 20,
+  },
+  track: {
+    height: 4,
+    alignSelf: "stretch",
+    alignItems: "flex-start",
+    justifyContent: "center",
+    backgroundColor: "#D9D9D9",
+  },
+  fill: {
+    height: "100%",
+    width: "33.33%",
+    backgroundColor: Colors.primary[500],
+  },
+  btnLogin: {
+    backgroundColor: Colors.primary[500],
+    paddingHorizontal: 12,
+    paddingVertical: 16,
+    alignSelf: "stretch",
+    marginHorizontal: 24,
+    borderRadius: 12,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  btnText: {
+    color: "#444",
+    fontFamily: Fonts.semiBold,
+    fontSize: 16,
+  },
+  disabled: {
+    backgroundColor: "#eeeeee",
+  },
+  disabledText: {
+    color: "#999999",
+  },
+  pressed: {
+    opacity: 0.7,
+  },
+});
