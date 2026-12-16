@@ -38,11 +38,13 @@ export function InputField({
 
   if (variant === "inset") {
     return (
-      <View style={styles.insetBox}>
-        <Text style={styles.insetLabel}>{label}</Text>
-        {input}
+      <>
+        <View style={styles.insetBox}>
+          <Text style={styles.insetLabel}>{label}</Text>
+          {input}
+        </View>
         {error ? <Text style={styles.error}>{error}</Text> : null}
-      </View>
+      </>
     );
   }
 

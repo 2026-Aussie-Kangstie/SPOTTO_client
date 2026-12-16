@@ -60,26 +60,34 @@ export default function SigninScreen() {
             </View>
           </View>
           <View style={styles.loginWrap}>
-            <View style={styles.btnLoginWrap}>
-              <Pressable
-                style={({ pressed }) => [
-                  styles.btnLogin,
-                  !isFilled && styles.disabled,
-                  pressed && styles.pressed,
-                ]}
-                disabled={!isFilled}
-                onPress={handleLogin}
-              >
-                <Text
-                  style={[styles.btnText, !isFilled && styles.disabledText]}
+            <View style={styles.btnWrap}>
+              <View style={styles.btnLoginWrap}>
+                <Pressable
+                  style={({ pressed }) => [
+                    styles.btnLogin,
+                    !isFilled && styles.disabled,
+                    pressed && styles.pressed,
+                  ]}
+                  disabled={!isFilled}
+                  onPress={handleLogin}
                 >
-                  Log in
-                </Text>
-              </Pressable>
+                  <Text
+                    style={[styles.btnText, !isFilled && styles.disabledText]}
+                  >
+                    Log in
+                  </Text>
+                </Pressable>
+                <Pressable
+                  onPress={() => router.replace("/(auth)/signup")}
+                  style={styles.btnSignup}
+                >
+                  <Text style={styles.btnSignupText}>sign up</Text>
+                </Pressable>
+              </View>
               <Text style={styles.text}>
-                If you don't have an account{" "}
+                forgotten your password{" "}
                 <Link href={"/(auth)/signup"} style={styles.linkText}>
-                  sign up
+                  Find Password
                 </Link>
               </Text>
             </View>
@@ -150,7 +158,7 @@ const styles = StyleSheet.create({
     alignSelf: "stretch",
   },
   btnLoginWrap: {
-    gap: 16,
+    gap: 12,
     alignItems: "center",
     alignSelf: "stretch",
   },
@@ -206,5 +214,25 @@ const styles = StyleSheet.create({
     color: "#444",
     fontFamily: Fonts.semiBold,
     fontSize: 16,
+  },
+  btnSignup: {
+    paddingHorizontal: 12,
+    paddingVertical: 16,
+    borderWidth: 1,
+    borderColor: "#E7E7E7",
+    borderRadius: 12,
+    justifyContent: "center",
+    alignItems: "center",
+    alignSelf: "stretch",
+  },
+  btnSignupText: {
+    color: Colors.primary[500],
+    fontFamily: Fonts.semiBold,
+    fontSize: 16,
+  },
+  btnWrap: {
+    alignSelf: "stretch",
+    alignItems: 'center',
+    gap: 24,
   },
 });
