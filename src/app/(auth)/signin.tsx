@@ -1,6 +1,7 @@
 import { login } from "@/api/auth";
 import { InputField } from "@/components/common/input-field";
 import { Colors, Fonts } from "@/constants/theme";
+import { useGoogleLogin } from "@/hooks/use-google-login";
 import { Image } from "expo-image";
 import { Link, router } from "expo-router";
 import { useState } from "react";
@@ -13,6 +14,7 @@ export default function SigninScreen() {
   const [error, setError] = useState("");
   const insets = useSafeAreaInsets();
   const isFilled = !!(id && password);
+  const { isReady, getGoogleIdToken } = useGoogleLogin();
 
   const handleLogin = async () => {
     try {
@@ -25,6 +27,19 @@ export default function SigninScreen() {
     }
   };
 
+  const handleGoogleLogin = async () => {
+    try {
+      setError("");
+      const idToken = await getGoogleIdToken();
+      if (!idToken) return;
+      // TODO: 서버에 구글 로그인 API가 생기면 idToken을 보내고 토큰을 받아 이동한다.
+      setError("Google login is not available yet.");
+    } catch (err) {
+      console.warn(err);
+      setError(err instanceof Error ? err.message : "Google login failed");
+    }
+  };
+
   return (
     <ScrollView
       style={[
@@ -33,7 +48,9 @@ export default function SigninScreen() {
       ]}
     >
       <View style={styles.wrap}>
-        <View style={[styles.topBanner, { height: 220 }]}></View>
+        <View style={[styles.topBanner, { height: 220 }]}>
+          
+        </View>
         <View style={styles.wrapBottom}>
           <View style={styles.signinInput}>
             <View style={styles.wrapText}>
@@ -103,7 +120,14 @@ export default function SigninScreen() {
             >
               or
             </Text>
-            <Pressable style={styles.googleLoginBtn}>
+            <Pressable
+              style={({ pressed }) => [
+                styles.googleLoginBtn,
+                pressed && styles.pressed,
+              ]}
+              disabled={!isReady}
+              onPress={handleGoogleLogin}
+            >
               <Image
                 source={require("@/assets/images/google-icon.svg")}
                 style={{ width: 20, height: 20 }}
@@ -235,7 +259,7 @@ const styles = StyleSheet.create({
   },
   btnWrap: {
     alignSelf: "stretch",
-    alignItems: 'center',
+    alignItems: "center",
     gap: 24,
   },
 });
