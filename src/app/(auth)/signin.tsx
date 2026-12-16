@@ -78,8 +78,11 @@ export default function SigninScreen() {
                   </Text>
                 </Pressable>
                 <Pressable
-                  onPress={() => router.replace("/(auth)/signup")}
-                  style={styles.btnSignup}
+                  onPress={() => router.push("/(auth)/signup")}
+                  style={({ pressed }) => [
+                    styles.btnSignup,
+                    pressed && styles.pressed,
+                  ]}
                 >
                   <Text style={styles.btnSignupText}>sign up</Text>
                 </Pressable>

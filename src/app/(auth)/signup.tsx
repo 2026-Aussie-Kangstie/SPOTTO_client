@@ -3,7 +3,14 @@ import { InputField } from "@/components/common/input-field";
 import { Colors, Fonts } from "@/constants/theme";
 import { router } from "expo-router";
 import { useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  Image,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function SignupScreen() {
@@ -39,7 +46,11 @@ export default function SignupScreen() {
     >
       <View style={styles.wrap}>
         <View style={styles.wrapTop}>
-          <View style={[styles.topBanner, { height: 195 }]}></View>
+          <View style={[styles.topBanner, { height: 195 }]}>
+            <Pressable onPress={() => router.back()}>
+              <Image source={require("@/assets/images/arrow.png")}></Image>
+            </Pressable>
+          </View>
           <View style={styles.signupInput}>
             <View style={styles.wrapText}>
               <Text style={styles.title}>Sign up</Text>
@@ -116,6 +127,8 @@ const styles = StyleSheet.create({
   topBanner: {
     backgroundColor: "#AADFFF",
     alignSelf: "stretch",
+    paddingVertical: 12,
+    paddingHorizontal: 16,
   },
   signupInput: {
     alignSelf: "stretch",
