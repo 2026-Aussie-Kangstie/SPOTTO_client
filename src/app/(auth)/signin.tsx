@@ -130,7 +130,7 @@ export default function SigninScreen() {
             >
               <Image
                 source={require("@/assets/images/google-icon.svg")}
-                style={{ width: 20, height: 20 }}
+                style={styles.googleIcon}
                 contentFit="contain"
               />
               <Text style={styles.googleLoginText}>Log in to Google</Text>
@@ -229,13 +229,19 @@ const styles = StyleSheet.create({
   },
   googleLoginBtn: {
     padding: 12,
-    alignItems: "flex-start",
-    gap: 96,
+    alignItems: "center",
+    justifyContent: "center",
     alignSelf: "stretch",
     borderWidth: 1,
     borderColor: "#D9D9D9",
     borderRadius: 12,
     flexDirection: "row",
+  },
+  googleIcon: {
+    position: "absolute",
+    left: 12,
+    width: 20,
+    height: 20,
   },
   googleLoginText: {
     color: "#444",
