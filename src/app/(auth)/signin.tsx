@@ -1,4 +1,4 @@
-import { login } from "@/api/auth";
+import { googleLogin, login } from "@/api/auth";
 import { InputField } from "@/components/common/input-field";
 import { Colors, Fonts } from "@/constants/theme";
 import { useGoogleLogin } from "@/hooks/use-google-login";
@@ -32,8 +32,8 @@ export default function SigninScreen() {
       setError("");
       const idToken = await getGoogleIdToken();
       if (!idToken) return;
-      // TODO: 서버에 구글 로그인 API가 생기면 idToken을 보내고 토큰을 받아 이동한다.
-      setError("Google login is not available yet.");
+      const { hasProfile } = await googleLogin(idToken);
+      router.replace(hasProfile ? "/" : "/(onboarding)/location");
     } catch (err) {
       console.warn(err);
       setError(err instanceof Error ? err.message : "Google login failed");
@@ -48,9 +48,7 @@ export default function SigninScreen() {
       ]}
     >
       <View style={styles.wrap}>
-        <View style={[styles.topBanner, { height: 220 }]}>
-          
-        </View>
+        <View style={[styles.topBanner, { height: 220 }]}></View>
         <View style={styles.wrapBottom}>
           <View style={styles.signinInput}>
             <View style={styles.wrapText}>

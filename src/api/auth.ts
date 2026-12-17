@@ -33,6 +33,15 @@ export async function login(id: string, password: string) {
   return data;
 }
 
+export async function googleLogin(idToken: string) {
+  const data = await request<LoginResponse>("/auth/google", {
+    method: "POST",
+    body: { idToken },
+  });
+  await saveTokens(data.accessToken, data.refreshToken);
+  return data;
+}
+
 export function checkId(id: string) {
   return request<CheckIdResponse>(
     `/auth/check-id?id=${encodeURIComponent(id)}`,

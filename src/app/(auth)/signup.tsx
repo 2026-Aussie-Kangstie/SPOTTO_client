@@ -1,4 +1,4 @@
-import { signup } from "@/api/auth";
+import { checkId, signup } from "@/api/auth";
 import { InputField } from "@/components/common/input-field";
 import { Colors, Fonts } from "@/constants/theme";
 import { router } from "expo-router";
@@ -13,12 +13,15 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+const MIN_ID_LENGTH = 4;
+
 export default function SignupScreen() {
   const [id, setId] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [testPassword, setTestPassword] = useState("");
   const [error, setError] = useState("");
+  const [idError, setIdError] = useState("");
 
   const insets = useSafeAreaInsets();
 
@@ -26,11 +29,21 @@ export default function SignupScreen() {
 
   const handleSubmit = async () => {
     try {
+      setError("");
+      setIdError("");
+      if (id.length < MIN_ID_LENGTH) {
+        setIdError(`ID must be at least ${MIN_ID_LENGTH} characters.`);
+        return;
+      }
       if (password !== testPassword) {
         setError("The passwords do not match.");
         return;
       }
-      setError("");
+      const { available } = await checkId(id);
+      if (!available) {
+        setIdError("This ID is already taken.");
+        return;
+      }
       await signup(id, email, password);
       router.replace("/(auth)/signin");
     } catch (err) {
@@ -63,6 +76,7 @@ export default function SignupScreen() {
               placeholder="Fred Nurk"
               value={id}
               setter={setId}
+              error={idError}
             />
             <InputField
               label="email"
