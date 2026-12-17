@@ -1,10 +1,22 @@
-import { InputField } from "@/components/common/input-field";
+import { AutocompleteField } from "@/components/common/autocomplete-field";
+import { CITIES, STATES } from "@/constants/australia";
 import { Colors, Fonts } from "@/constants/theme";
 import { useOnboarding } from "@/context/onboarding";
+import { useRef } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
 export default function LocationScreen() {
   const { state, setState, location, setLocation } = useOnboarding();
+
+  const lastState = useRef(state);
+
+  const handleStateChange = (text: string) => {
+    setState(text);
+    if (STATES.includes(text) && text !== lastState.current) {
+      setLocation("");
+      lastState.current = text;
+    }
+  };
 
   return (
     <View style={styles.wrap}>
@@ -12,19 +24,20 @@ export default function LocationScreen() {
         <Text style={styles.title}>Location</Text>
         <Text style={styles.note}>What your location</Text>
       </View>
-      <InputField
+      <AutocompleteField
         label="States / Territories"
         placeholder="Victoria"
         value={state}
-        setter={setState}
-        variant="stacked"
+        setter={handleStateChange}
+        options={STATES}
       />
-      <InputField
+      <AutocompleteField
         label="location"
         placeholder="Melbourne"
         value={location}
         setter={setLocation}
-        variant="stacked"
+        options={CITIES[state] ?? []}
+        emptyText={STATES.includes(state) ? undefined : "Select a state first"}
       />
     </View>
   );

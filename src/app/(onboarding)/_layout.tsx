@@ -1,3 +1,4 @@
+import { CITIES } from "@/constants/australia";
 import { Colors, Fonts } from "@/constants/theme";
 import { OnboardingContext } from "@/context/onboarding";
 import { clearTokens } from "@/lib/token-storage";
@@ -20,7 +21,7 @@ export default function SetProfileScreen() {
     {
       "/location": {
         step: 1,
-        isFilled: !!(state && location),
+        isFilled: !!CITIES[state]?.includes(location),
         next: "/nickname",
       },
       "/nickname": { step: 2, isFilled: !!nickname.trim(), next: "/hobby" },
