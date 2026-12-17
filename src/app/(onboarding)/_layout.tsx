@@ -1,7 +1,7 @@
 import { CITIES } from "@/constants/australia";
 import { Colors, Fonts } from "@/constants/theme";
 import { OnboardingContext } from "@/context/onboarding";
-import { clearTokens } from "@/lib/token-storage";
+import { clearTokens, saveHasProfile } from "@/lib/token-storage";
 import { Href, router, Stack, usePathname } from "expo-router";
 import { useState } from "react";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
@@ -32,6 +32,11 @@ export default function SetProfileScreen() {
   const handleNext = async () => {
     try {
       //fetch ㅇ녀결
+      if (current.step === 3) {
+        await saveHasProfile(true);
+        router.replace(current.next);
+        return;
+      }
       router.push(current.next);
     } catch {}
   };

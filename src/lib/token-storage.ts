@@ -3,6 +3,7 @@ import { Platform } from "react-native";
 
 const ACCESS_KEY = "accessToken";
 const REFRESH_KEY = "refreshToken";
+const PROFILE_KEY = "hasProfile";
 
 const hasLocalStorage = () =>
   Platform.OS === "web" && typeof localStorage !== "undefined";
@@ -38,7 +39,13 @@ export async function saveTokens(accessToken: string, refreshToken: string) {
 export const getAccessToken = () => getItem(ACCESS_KEY);
 export const getRefreshToken = () => getItem(REFRESH_KEY);
 
+export const saveHasProfile = (hasProfile: boolean) =>
+  setItem(PROFILE_KEY, String(!!hasProfile));
+export const getHasProfile = async () =>
+  (await getItem(PROFILE_KEY)) !== "false";
+
 export async function clearTokens() {
   await removeItem(ACCESS_KEY);
   await removeItem(REFRESH_KEY);
+  await removeItem(PROFILE_KEY);
 }
