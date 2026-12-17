@@ -1,4 +1,5 @@
 import { CITIES } from "@/constants/australia";
+import { HOBBIES } from "@/constants/hobbies";
 import { Colors, Fonts } from "@/constants/theme";
 import { OnboardingContext } from "@/context/onboarding";
 import {
@@ -50,7 +51,7 @@ export default function SetProfileScreen() {
         next: "/nickname",
       },
       "/nickname": { step: 2, isFilled: !!nickname.trim(), next: "/hobby" },
-      "/hobby": { step: 3, isFilled: !!hobby, next: "/" },
+      "/hobby": { step: 3, isFilled: Object.keys(HOBBIES).includes(hobby), next: "/" },
     } as const;
   const current = steps[pathname] ?? steps["/location"];
 
