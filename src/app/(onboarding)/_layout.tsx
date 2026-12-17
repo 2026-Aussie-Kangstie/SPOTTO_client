@@ -1,9 +1,15 @@
 import { CITIES } from "@/constants/australia";
 import { Colors, Fonts } from "@/constants/theme";
 import { OnboardingContext } from "@/context/onboarding";
-import { clearTokens, saveHasProfile } from "@/lib/token-storage";
+import {
+  clearDraft,
+  clearTokens,
+  getDraft,
+  saveDraft,
+  saveHasProfile,
+} from "@/lib/token-storage";
 import { Href, router, Stack, usePathname } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -16,6 +22,25 @@ export default function SetProfileScreen() {
   const [state, setState] = useState("");
   const [nickname, setNickname] = useState("");
   const [hobby, setHobby] = useState("");
+  const [isDraftLoaded, setIsDraftLoaded] = useState(false);
+
+  useEffect(() => {
+    getDraft()
+      .then((draft) => {
+        if (!draft) return;
+        setState((prev) => prev || (draft.state ?? ""));
+        setLocation((prev) => prev || (draft.location ?? ""));
+        setNickname((prev) => prev || (draft.nickname ?? ""));
+        setHobby((prev) => prev || (draft.hobby ?? ""));
+      })
+      .catch((err) => console.warn(err))
+      .finally(() => setIsDraftLoaded(true));
+  }, []);
+
+  useEffect(() => {
+    if (!isDraftLoaded) return;
+    saveDraft({ state, location, nickname, hobby });
+  }, [isDraftLoaded, state, location, nickname, hobby]);
 
   const steps: Record<string, { step: number; isFilled: boolean; next: Href }> =
     {
@@ -33,6 +58,7 @@ export default function SetProfileScreen() {
     try {
       //fetch ㅇ녀결
       if (current.step === 3) {
+        await clearDraft();
         await saveHasProfile(true);
         router.replace(current.next);
         return;

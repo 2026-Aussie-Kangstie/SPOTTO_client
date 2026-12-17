@@ -13,6 +13,7 @@ export default function LocationScreen() {
   const isStateSelected = STATES.includes(state);
 
   const handleStateChange = (text: string) => {
+    if (STATES.includes(state)) lastState.current = state;
     setState(text);
     if (STATES.includes(text) && text !== lastState.current) {
       setLocation("");
