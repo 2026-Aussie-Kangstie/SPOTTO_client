@@ -128,7 +128,7 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
-    gap: 226,
+    gap: 24,
     alignSelf: "stretch",
   },
   topBanner: {
