@@ -9,6 +9,8 @@ export default function LocationScreen() {
   const { state, setState, location, setLocation } = useOnboarding();
 
   const lastState = useRef(state);
+  const cities = CITIES[state] ?? [];
+  const isStateSelected = STATES.includes(state);
 
   const handleStateChange = (text: string) => {
     setState(text);
@@ -33,11 +35,11 @@ export default function LocationScreen() {
       />
       <AutocompleteField
         label="location"
-        placeholder="Melbourne"
+        placeholder={cities[0] ?? "Select a state first"}
         value={location}
         setter={setLocation}
-        options={CITIES[state] ?? []}
-        emptyText={STATES.includes(state) ? undefined : "Select a state first"}
+        options={cities}
+        disabled={!isStateSelected}
       />
     </View>
   );

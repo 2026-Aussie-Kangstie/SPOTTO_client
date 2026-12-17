@@ -16,8 +16,9 @@ interface AutocompleteFieldProps {
   value: string;
   setter: (text: string) => void;
   options: readonly string[];
-  emptyText?: string;
+  disabled?: boolean;
 }
+
 const keepFocusOnWeb =
   Platform.OS === "web"
     ? { onMouseDown: (e: { preventDefault: () => void }) => e.preventDefault() }
@@ -29,7 +30,7 @@ export function AutocompleteField({
   value,
   setter,
   options,
-  emptyText = "No results",
+  disabled = false,
 }: AutocompleteFieldProps) {
   const [isOpen, setIsOpen] = useState(false);
 
@@ -55,10 +56,11 @@ export function AutocompleteField({
         placeholder={placeholder}
         value={value}
         setter={handleChange}
+        disabled={disabled}
         onFocus={() => setIsOpen(true)}
         onBlur={() => setIsOpen(false)}
       />
-      {isOpen && (
+      {isOpen && !disabled && (
         <View style={styles.list} {...keepFocusOnWeb}>
           <ScrollView keyboardShouldPersistTaps="handled" nestedScrollEnabled>
             {matches.map((option) => (
@@ -75,7 +77,7 @@ export function AutocompleteField({
               </Pressable>
             ))}
             {matches.length === 0 && (
-              <Text style={styles.empty}>{emptyText}</Text>
+              <Text style={styles.empty}>No results</Text>
             )}
           </ScrollView>
         </View>
