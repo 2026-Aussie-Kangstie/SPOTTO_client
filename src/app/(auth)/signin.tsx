@@ -20,7 +20,7 @@ export default function SigninScreen() {
     try {
       setError("");
       const { hasProfile } = await login(id, password);
-      router.replace(hasProfile ? "/" : "/(onboarding)/location");
+      router.push(hasProfile ? "/" : "/(onboarding)/location");
     } catch (err) {
       console.warn(err);
       setError(err instanceof Error ? err.message : "Login failed");
@@ -33,7 +33,7 @@ export default function SigninScreen() {
       const idToken = await getGoogleIdToken();
       if (!idToken) return;
       const { hasProfile } = await googleLogin(idToken);
-      router.replace(hasProfile ? "/" : "/(onboarding)/location");
+      router.push(hasProfile ? "/" : "/(onboarding)/location");
     } catch (err) {
       console.warn(err);
       setError(err instanceof Error ? err.message : "Google login failed");

@@ -1,12 +1,15 @@
 import { Colors, Fonts } from "@/constants/theme";
 import { OnboardingContext } from "@/context/onboarding";
+import { clearTokens } from "@/lib/token-storage";
 import { Href, router, Stack, usePathname } from "expo-router";
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import Animated from "react-native-reanimated";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function SetProfileScreen() {
   const pathname = usePathname();
+  const insets = useSafeAreaInsets();
 
   const [location, setLocation] = useState("");
   const [state, setState] = useState("");
@@ -32,6 +35,19 @@ export default function SetProfileScreen() {
     } catch {}
   };
 
+  const handleBack = () => {
+    if (current.step === 1) {
+      clearTokens();
+    }
+    if (router.canGoBack()) {
+      router.back();
+      return;
+    }
+    router.replace(
+      current.step === 1 ? "/(auth)/signin" : "/(onboarding)/location",
+    );
+  };
+
   return (
     <OnboardingContext.Provider
       value={{
@@ -49,7 +65,17 @@ export default function SetProfileScreen() {
         <View style={styles.content}>
           <View style={styles.wrapTop}>
             <View>
-              <View style={styles.topBanner}></View>
+              <View style={[styles.topBanner, { paddingTop: insets.top + 12 }]}>
+                <Pressable
+                  style={styles.btnBack}
+                  hitSlop={12}
+                  accessibilityRole="button"
+                  accessibilityLabel="Back"
+                  onPress={handleBack}
+                >
+                  <Image source={require("@/assets/images/arrow.png")} />
+                </Pressable>
+              </View>
               <View style={styles.track}>
                 <Animated.View
                   style={[
@@ -109,6 +135,10 @@ const styles = StyleSheet.create({
     height: 220,
     alignSelf: "stretch",
     backgroundColor: "#AADFFF",
+    paddingHorizontal: 16,
+  },
+  btnBack: {
+    alignSelf: "flex-start",
   },
   wrapTop: {
     flex: 1,
