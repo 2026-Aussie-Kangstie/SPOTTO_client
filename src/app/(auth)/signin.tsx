@@ -20,6 +20,8 @@ export default function SigninScreen() {
     try {
       setError("");
       const { hasProfile } = await login(id, password);
+      setId("");
+      setPassword("");
       router.push(hasProfile ? "/" : "/(onboarding)/location");
     } catch (err) {
       console.warn(err);
