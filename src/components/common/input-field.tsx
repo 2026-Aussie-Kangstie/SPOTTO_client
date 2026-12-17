@@ -11,6 +11,8 @@ interface InputFieldProps {
   secure?: boolean;
   /** stacked: 라벨이 입력창 위 (회원가입) / inset: 라벨이 테두리 안 (로그인) */
   variant?: "stacked" | "inset";
+  onFocus?: () => void;
+  onBlur?: () => void;
 }
 
 export function InputField({
@@ -22,6 +24,8 @@ export function InputField({
   error,
   secure = false,
   variant = "stacked",
+  onFocus,
+  onBlur,
 }: InputFieldProps) {
   const input = (
     <TextInput
@@ -33,6 +37,8 @@ export function InputField({
       onChangeText={setter}
       autoCapitalize="none"
       secureTextEntry={secure}
+      onFocus={onFocus}
+      onBlur={onBlur}
     />
   );
 
