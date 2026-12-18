@@ -1,4 +1,9 @@
-import { getAccessToken } from "@/lib/token-storage";
+import {
+  clearTokens,
+  getAccessToken,
+  getRefreshToken,
+  saveTokens,
+} from "@/lib/token-storage";
 
 const BASE_URL = process.env.EXPO_PUBLIC_API_URL;
 
@@ -16,10 +21,12 @@ type RequestOptions = {
   body?: unknown;
 };
 
-export async function request<T>(
-  path: string,
-  { method = "GET", body }: RequestOptions = {},
-): Promise<T> {
+type RefreshResponse = {
+  accessToken: string;
+  refreshToken?: string;
+};
+
+async function send(path: string, method: string, body: unknown) {
   if (!BASE_URL) throw new Error("EXPO_PUBLIC_API_URL이 .env에 없어요");
 
   const token = await getAccessToken();
@@ -33,7 +40,6 @@ export async function request<T>(
     body: body === undefined ? undefined : JSON.stringify(body),
   });
 
-  // 빈 응답이나 JSON이 아닌 응답도 터지지 않게 처리
   const text = await res.text();
   let data: unknown = null;
   try {
@@ -42,13 +48,57 @@ export async function request<T>(
     data = text;
   }
 
-  if (!res.ok) {
-    const message =
-      data && typeof data === "object" && "message" in data
-        ? String(data.message)
-        : `요청 실패 (${res.status})`;
-    throw new ApiError(res.status, message);
+  return { res, data, hadToken: !!token };
+}
+
+function toError(status: number, data: unknown) {
+  const message =
+    data && typeof data === "object" && "message" in data
+      ? String(data.message)
+      : `요청 실패 (${status})`;
+  return new ApiError(status, message);
+}
+
+let refreshing: Promise<boolean> | null = null;
+
+async function refreshTokens() {
+  const refreshToken = await getRefreshToken();
+  if (!refreshToken) return false;
+
+  const { res, data } = await send("/auth/refresh", "POST", { refreshToken });
+  if (!res.ok) return false;
+
+  const tokens = data as RefreshResponse;
+  await saveTokens(tokens.accessToken, tokens.refreshToken ?? refreshToken);
+  return true;
+}
+
+function refreshOnce() {
+  if (!refreshing) {
+    refreshing = refreshTokens()
+      .catch(() => false)
+      .finally(() => {
+        refreshing = null;
+      });
   }
+  return refreshing;
+}
+
+export async function request<T>(
+  path: string,
+  { method = "GET", body }: RequestOptions = {},
+): Promise<T> {
+  let { res, data, hadToken } = await send(path, method, body);
+
+  if (res.status === 401 && hadToken && !path.startsWith("/auth/")) {
+    if (await refreshOnce()) {
+      ({ res, data } = await send(path, method, body));
+    } else {
+      await clearTokens();
+    }
+  }
+
+  if (!res.ok) throw toError(res.status, data);
 
   return data as T;
 }

@@ -9,8 +9,11 @@ interface InputFieldProps {
   note?: string;
   error?: string;
   secure?: boolean;
+  disabled?: boolean;
   /** stacked: 라벨이 입력창 위 (회원가입) / inset: 라벨이 테두리 안 (로그인) */
   variant?: "stacked" | "inset";
+  onFocus?: () => void;
+  onBlur?: () => void;
 }
 
 export function InputField({
@@ -21,26 +24,38 @@ export function InputField({
   note,
   error,
   secure = false,
+  disabled = false,
   variant = "stacked",
+  onFocus,
+  onBlur,
 }: InputFieldProps) {
   const input = (
     <TextInput
-      style={variant === "stacked" ? styles.stackedInput : styles.insetInput}
+      style={[
+        variant === "stacked" ? styles.stackedInput : styles.insetInput,
+        disabled && styles.disabled,
+      ]}
+      editable={!disabled}
+      focusable={!disabled}
       placeholder={placeholder}
-      placeholderTextColor="#666"
+      placeholderTextColor="#AAA"
       accessibilityLabel={label}
       value={value}
       onChangeText={setter}
       autoCapitalize="none"
       secureTextEntry={secure}
+      onFocus={onFocus}
+      onBlur={onBlur}
     />
   );
 
   if (variant === "inset") {
     return (
-      <View style={styles.insetBox}>
-        <Text style={styles.insetLabel}>{label}</Text>
-        {input}
+      <View style={styles.inputNoticeWrap}>
+        <View style={styles.insetBox}>
+          <Text style={styles.insetLabel}>{label}</Text>
+          {input}
+        </View>
         {error ? <Text style={styles.error}>{error}</Text> : null}
       </View>
     );
@@ -92,6 +107,12 @@ const styles = StyleSheet.create({
     color: "#FF6435",
     fontFamily: Fonts.medium,
     fontSize: 12,
+  },
+
+  disabled: {
+    backgroundColor: "#F5F5F5",
+    color: "#AAA",
+    pointerEvents: "none",
   },
 
   // inset

@@ -1,10 +1,23 @@
-import { signup } from "@/api/auth";
+import { checkId, signup } from "@/api/auth";
 import { InputField } from "@/components/common/input-field";
+import { PrimaryButton } from "@/components/common/primary-button";
 import { Colors, Fonts } from "@/constants/theme";
 import { router } from "expo-router";
 import { useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  Image,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+const MIN_ID_LENGTH = 4;
+const MIN_PASSWORD_LENGTH = 8;
+const MAX_PASSWORD_LENGTH = 64;
+const PASSWORD_RULES = [/[A-Z]/, /[a-z]/, /[0-9]/, /[^A-Za-z0-9\s]/];
 
 export default function SignupScreen() {
   const [id, setId] = useState("");
@@ -12,6 +25,7 @@ export default function SignupScreen() {
   const [password, setPassword] = useState("");
   const [testPassword, setTestPassword] = useState("");
   const [error, setError] = useState("");
+  const [idError, setIdError] = useState("");
 
   const insets = useSafeAreaInsets();
 
@@ -19,11 +33,36 @@ export default function SignupScreen() {
 
   const handleSubmit = async () => {
     try {
+      setError("");
+      setIdError("");
+      if (id.length < MIN_ID_LENGTH) {
+        setIdError(`ID must be at least ${MIN_ID_LENGTH} characters.`);
+        return;
+      }
+      if (
+        password.length < MIN_PASSWORD_LENGTH ||
+        password.length > MAX_PASSWORD_LENGTH
+      ) {
+        setError(
+          `Password must be ${MIN_PASSWORD_LENGTH}-${MAX_PASSWORD_LENGTH} characters.`,
+        );
+        return;
+      }
+      if (!PASSWORD_RULES.every((rule) => rule.test(password))) {
+        setError(
+          "Password must include uppercase, lowercase letters, numbers, and special characters.",
+        );
+        return;
+      }
       if (password !== testPassword) {
         setError("The passwords do not match.");
         return;
       }
-      setError("");
+      const { available } = await checkId(id);
+      if (!available) {
+        setIdError("This ID is already taken.");
+        return;
+      }
       await signup(id, email, password);
       router.replace("/(auth)/signin");
     } catch (err) {
@@ -39,7 +78,11 @@ export default function SignupScreen() {
     >
       <View style={styles.wrap}>
         <View style={styles.wrapTop}>
-          <View style={[styles.topBanner, { height: 195 }]}></View>
+          <View style={[styles.topBanner, { height: 195 }]}>
+            <Pressable onPress={() => router.back()}>
+              <Image source={require("@/assets/images/arrow.png")}></Image>
+            </Pressable>
+          </View>
           <View style={styles.signupInput}>
             <View style={styles.wrapText}>
               <Text style={styles.title}>Sign up</Text>
@@ -52,6 +95,7 @@ export default function SignupScreen() {
               placeholder="Fred Nurk"
               value={id}
               setter={setId}
+              error={idError}
             />
             <InputField
               label="email"
@@ -66,7 +110,7 @@ export default function SignupScreen() {
                 value={password}
                 setter={setPassword}
                 note={
-                  "Use a combination of uppercase, lowercase letters, and specialcharacters."
+                  "Use a combination of uppercase, lowercase letters, numbers, and special characters."
                 }
                 secure={true}
               />
@@ -81,19 +125,12 @@ export default function SignupScreen() {
             </View>
           </View>
         </View>
-        <Pressable
-          style={({ pressed }) => [
-            styles.btnLogin,
-            !isFilled && styles.disabled,
-            pressed && styles.pressed,
-          ]}
+        <PrimaryButton
+          label="Next"
           disabled={!isFilled}
           onPress={handleSubmit}
-        >
-          <Text style={[styles.btnText, !isFilled && styles.disabledText]}>
-            Next
-          </Text>
-        </Pressable>
+          style={styles.btnNext}
+        />
       </View>
     </ScrollView>
   );
@@ -116,6 +153,8 @@ const styles = StyleSheet.create({
   topBanner: {
     backgroundColor: "#AADFFF",
     alignSelf: "stretch",
+    paddingVertical: 12,
+    paddingHorizontal: 16,
   },
   signupInput: {
     alignSelf: "stretch",
@@ -141,28 +180,7 @@ const styles = StyleSheet.create({
     gap: 16,
     alignSelf: "stretch",
   },
-  btnLogin: {
-    backgroundColor: Colors.primary[500],
-    paddingHorizontal: 12,
-    paddingVertical: 16,
-    alignSelf: "stretch",
+  btnNext: {
     marginHorizontal: 24,
-    borderRadius: 12,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  btnText: {
-    color: "#444",
-    fontFamily: Fonts.semiBold,
-    fontSize: 16,
-  },
-  disabled: {
-    backgroundColor: "#eeeeee",
-  },
-  disabledText: {
-    color: "#999999",
-  },
-  pressed: {
-    opacity: 0.7,
   },
 });

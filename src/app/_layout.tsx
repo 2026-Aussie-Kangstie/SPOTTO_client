@@ -1,7 +1,12 @@
 import { useFonts } from "expo-font";
-import { Stack } from "expo-router";
+import { Stack, usePathname } from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
+import { useEffect } from "react";
+
+SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
+  const pathname = usePathname();
   const [loaded, error] = useFonts({
     "Pretendard-Regular": require("@/assets/fonts/Pretendard-Regular.otf"),
     "Pretendard-Medium": require("@/assets/fonts/Pretendard-Medium.otf"),
@@ -9,6 +14,12 @@ export default function RootLayout() {
     "Pretendard-Bold": require("@/assets/fonts/Pretendard-Bold.otf"),
   });
 
-  if (!loaded && !error) return null;
+  const isReady = loaded || !!error;
+
+  useEffect(() => {
+    if (isReady && pathname !== "/") SplashScreen.hide();
+  }, [isReady, pathname]);
+
+  if (!isReady) return null;
   return <Stack screenOptions={{ headerShown: false }} />;
 }

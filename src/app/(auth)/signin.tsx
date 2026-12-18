@@ -1,6 +1,8 @@
-import { login } from "@/api/auth";
+import { googleLogin, login } from "@/api/auth";
 import { InputField } from "@/components/common/input-field";
+import { PrimaryButton } from "@/components/common/primary-button";
 import { Colors, Fonts } from "@/constants/theme";
+import { useGoogleLogin } from "@/hooks/use-google-login";
 import { Image } from "expo-image";
 import { Link, router } from "expo-router";
 import { useState } from "react";
@@ -13,15 +15,31 @@ export default function SigninScreen() {
   const [error, setError] = useState("");
   const insets = useSafeAreaInsets();
   const isFilled = !!(id && password);
+  const { isReady, getGoogleIdToken } = useGoogleLogin();
 
   const handleLogin = async () => {
     try {
       setError("");
       const { hasProfile } = await login(id, password);
-      router.replace(hasProfile ? "/" : "/(onboarding)/location");
+      setId("");
+      setPassword("");
+      router.push(hasProfile ? "/" : "/(onboarding)/location");
     } catch (err) {
       console.warn(err);
       setError(err instanceof Error ? err.message : "Login failed");
+    }
+  };
+
+  const handleGoogleLogin = async () => {
+    try {
+      setError("");
+      const idToken = await getGoogleIdToken();
+      if (!idToken) return;
+      const { hasProfile } = await googleLogin(idToken);
+      router.push(hasProfile ? "/" : "/(onboarding)/location");
+    } catch (err) {
+      console.warn(err);
+      setError(err instanceof Error ? err.message : "Google login failed");
     }
   };
 
@@ -60,26 +78,27 @@ export default function SigninScreen() {
             </View>
           </View>
           <View style={styles.loginWrap}>
-            <View style={styles.btnLoginWrap}>
-              <Pressable
-                style={({ pressed }) => [
-                  styles.btnLogin,
-                  !isFilled && styles.disabled,
-                  pressed && styles.pressed,
-                ]}
-                disabled={!isFilled}
-                onPress={handleLogin}
-              >
-                <Text
-                  style={[styles.btnText, !isFilled && styles.disabledText]}
+            <View style={styles.btnWrap}>
+              <View style={styles.btnLoginWrap}>
+                <PrimaryButton
+                  label="Log in"
+                  disabled={!isFilled}
+                  onPress={handleLogin}
+                />
+                <Pressable
+                  onPress={() => router.push("/(auth)/signup")}
+                  style={({ pressed }) => [
+                    styles.btnSignup,
+                    pressed && styles.pressed,
+                  ]}
                 >
-                  Log in
-                </Text>
-              </Pressable>
+                  <Text style={styles.btnSignupText}>sign up</Text>
+                </Pressable>
+              </View>
               <Text style={styles.text}>
-                If you don't have an account{" "}
-                <Link href={"/(auth)/signup"} style={styles.linkText}>
-                  sign up
+                Forgot your password?{" "}
+                <Link href={"/(auth)/reset-password"} style={styles.linkText}>
+                  Reset password
                 </Link>
               </Text>
             </View>
@@ -92,10 +111,17 @@ export default function SigninScreen() {
             >
               or
             </Text>
-            <Pressable style={styles.googleLoginBtn}>
+            <Pressable
+              style={({ pressed }) => [
+                styles.googleLoginBtn,
+                pressed && styles.pressed,
+              ]}
+              disabled={!isReady}
+              onPress={handleGoogleLogin}
+            >
               <Image
                 source={require("@/assets/images/google-icon.svg")}
-                style={{ width: 20, height: 20 }}
+                style={styles.googleIcon}
                 contentFit="contain"
               />
               <Text style={styles.googleLoginText}>Log in to Google</Text>
@@ -150,29 +176,9 @@ const styles = StyleSheet.create({
     alignSelf: "stretch",
   },
   btnLoginWrap: {
-    gap: 16,
+    gap: 12,
     alignItems: "center",
     alignSelf: "stretch",
-  },
-  btnLogin: {
-    backgroundColor: Colors.primary[500],
-    paddingHorizontal: 12,
-    paddingVertical: 16,
-    alignSelf: "stretch",
-    borderRadius: 12,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  btnText: {
-    color: "#444",
-    fontFamily: Fonts.semiBold,
-    fontSize: 16,
-  },
-  disabled: {
-    backgroundColor: "#eeeeee",
-  },
-  disabledText: {
-    color: "#999999",
   },
   pressed: {
     opacity: 0.7,
@@ -194,17 +200,43 @@ const styles = StyleSheet.create({
   },
   googleLoginBtn: {
     padding: 12,
-    alignItems: "flex-start",
-    gap: 96,
+    alignItems: "center",
+    justifyContent: "center",
     alignSelf: "stretch",
     borderWidth: 1,
     borderColor: "#D9D9D9",
     borderRadius: 12,
     flexDirection: "row",
   },
+  googleIcon: {
+    position: "absolute",
+    left: 12,
+    width: 20,
+    height: 20,
+  },
   googleLoginText: {
     color: "#444",
     fontFamily: Fonts.semiBold,
     fontSize: 16,
+  },
+  btnSignup: {
+    paddingHorizontal: 12,
+    paddingVertical: 16,
+    borderWidth: 1,
+    borderColor: "#E7E7E7",
+    borderRadius: 12,
+    justifyContent: "center",
+    alignItems: "center",
+    alignSelf: "stretch",
+  },
+  btnSignupText: {
+    color: Colors.primary[500],
+    fontFamily: Fonts.semiBold,
+    fontSize: 16,
+  },
+  btnWrap: {
+    alignSelf: "stretch",
+    alignItems: "center",
+    gap: 24,
   },
 });

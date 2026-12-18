@@ -1,25 +1,33 @@
-import { InputField } from "@/components/common/input-field";
+import { SelectButton } from "@/components/common/select-button";
+import { HOBBIES } from "@/constants/hobbies";
 import { Colors, Fonts } from "@/constants/theme";
 import { useOnboarding } from "@/context/onboarding";
-import { StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 
 export default function HobbyScreen() {
   const { hobby, setHobby } = useOnboarding();
 
   return (
-    <View style={styles.wrap}>
+    <ScrollView
+      contentContainerStyle={styles.wrap}
+      showsVerticalScrollIndicator={false}
+    >
       <View style={styles.wrapText}>
         <Text style={styles.title}>Hobby</Text>
-        <Text style={styles.note}>Choose your hobby</Text>
+        <Text style={styles.note}>What's your Hobby</Text>
       </View>
-      <InputField
-        label="Hobby"
-        placeholder="Take a photo"
-        value={hobby}
-        setter={setHobby}
-        variant="stacked"
-      />
-    </View>
+      <View style={styles.options}>
+        {Object.entries(HOBBIES).map(([name, example]) => (
+          <SelectButton
+            key={name}
+            label={name}
+            description={example}
+            selected={hobby === name}
+            onPress={() => setHobby(name)}
+          />
+        ))}
+      </View>
+    </ScrollView>
   );
 }
 
@@ -31,6 +39,10 @@ const styles = StyleSheet.create({
   wrapText: {
     alignItems: "flex-start",
     gap: 9,
+  },
+  options: {
+    alignSelf: "stretch",
+    gap: 12,
   },
   title: {
     color: Colors.primary[500],
