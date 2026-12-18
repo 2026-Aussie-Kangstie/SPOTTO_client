@@ -8,9 +8,11 @@
     "scheme": "spottoclient",
     "userInterfaceStyle": "automatic",
     "ios": {
+      "bundleIdentifier": "com.spotto.app",
       "icon": "./assets/expo.icon"
     },
     "android": {
+      "package": "com.spotto.app",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
