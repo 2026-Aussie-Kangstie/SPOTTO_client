@@ -1,3 +1,5 @@
+import { ApiError } from "@/api/client";
+import { Hobby, saveProfile } from "@/api/users";
 import { CITIES } from "@/constants/australia";
 import { HOBBIES } from "@/constants/hobbies";
 import { Colors, Fonts } from "@/constants/theme";
@@ -24,6 +26,7 @@ export default function SetProfileScreen() {
   const [nickname, setNickname] = useState("");
   const [hobby, setHobby] = useState("");
   const [isDraftLoaded, setIsDraftLoaded] = useState(false);
+
 
   useEffect(() => {
     getDraft()
@@ -55,17 +58,35 @@ export default function SetProfileScreen() {
     } as const;
   const current = steps[pathname] ?? steps["/location"];
 
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState("");
+
   const handleNext = async () => {
+    if (current.step !== 3) {
+      router.push(current.next);
+      return;
+    }
+    setIsSubmitting(true);
+    setError("");
     try {
-      //fetch ㅇ녀결
-      if (current.step === 3) {
-        await clearDraft();
-        await saveHasProfile(true);
-        router.replace(current.next);
+      await saveProfile({
+        state,
+        location,
+        nickname: nickname.trim(),
+        hobby: hobby.toUpperCase() as Hobby,
+      });
+      await clearDraft();
+      await saveHasProfile(true);
+      router.replace(current.next);
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 401) {
+        router.replace("/(auth)/signin");
         return;
       }
-      router.push(current.next);
-    } catch {}
+      setError(err instanceof Error ? err.message : "Something went wrong.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleBack = () => {
@@ -132,13 +153,14 @@ export default function SetProfileScreen() {
               />
             </View>
           </View>
+          {!!error && <Text style={styles.error}>{error}</Text>}
           <Pressable
             style={({ pressed }) => [
               styles.btnLogin,
-              !current.isFilled && styles.disabled,
+              (!current.isFilled || isSubmitting) && styles.disabled,
               pressed && styles.pressed,
             ]}
-            disabled={!current.isFilled}
+            disabled={!current.isFilled || isSubmitting}
             onPress={handleNext}
           >
             <Text
@@ -211,6 +233,13 @@ const styles = StyleSheet.create({
   },
   disabled: {
     backgroundColor: "#eeeeee",
+  },
+  error: {
+    color: "#FF6435",
+    fontFamily: Fonts.medium,
+    fontSize: 12,
+    marginHorizontal: 24,
+    marginBottom: -12,
   },
   disabledText: {
     color: "#999999",
