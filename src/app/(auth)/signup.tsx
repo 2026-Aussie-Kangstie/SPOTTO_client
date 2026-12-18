@@ -16,6 +16,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 const MIN_ID_LENGTH = 4;
 const MIN_PASSWORD_LENGTH = 8;
 const MAX_PASSWORD_LENGTH = 64;
+const PASSWORD_RULES = [/[A-Z]/, /[a-z]/, /[0-9]/, /[^A-Za-z0-9\s]/];
 
 export default function SignupScreen() {
   const [id, setId] = useState("");
@@ -43,6 +44,12 @@ export default function SignupScreen() {
       ) {
         setError(
           `Password must be ${MIN_PASSWORD_LENGTH}-${MAX_PASSWORD_LENGTH} characters.`,
+        );
+        return;
+      }
+      if (!PASSWORD_RULES.every((rule) => rule.test(password))) {
+        setError(
+          "Password must include uppercase, lowercase letters, numbers, and special characters.",
         );
         return;
       }
@@ -102,7 +109,7 @@ export default function SignupScreen() {
                 value={password}
                 setter={setPassword}
                 note={
-                  "Use a combination of uppercase, lowercase letters, and specialcharacters."
+                  "Use a combination of uppercase, lowercase letters, numbers, and special characters."
                 }
                 secure={true}
               />
