@@ -105,9 +105,9 @@ export default function SigninScreen() {
                 </Pressable>
               </View>
               <Text style={styles.text}>
-                forgotten your password{" "}
-                <Link href={"/(auth)/signup"} style={styles.linkText}>
-                  Find Password
+                Forgot your password?{" "}
+                <Link href={"/(auth)/reset-password"} style={styles.linkText}>
+                  Reset password
                 </Link>
               </Text>
             </View>
