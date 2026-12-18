@@ -14,6 +14,8 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const MIN_ID_LENGTH = 4;
+const MIN_PASSWORD_LENGTH = 8;
+const MAX_PASSWORD_LENGTH = 64;
 
 export default function SignupScreen() {
   const [id, setId] = useState("");
@@ -33,6 +35,15 @@ export default function SignupScreen() {
       setIdError("");
       if (id.length < MIN_ID_LENGTH) {
         setIdError(`ID must be at least ${MIN_ID_LENGTH} characters.`);
+        return;
+      }
+      if (
+        password.length < MIN_PASSWORD_LENGTH ||
+        password.length > MAX_PASSWORD_LENGTH
+      ) {
+        setError(
+          `Password must be ${MIN_PASSWORD_LENGTH}-${MAX_PASSWORD_LENGTH} characters.`,
+        );
         return;
       }
       if (password !== testPassword) {
