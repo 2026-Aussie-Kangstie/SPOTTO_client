@@ -2,6 +2,7 @@ import { ApiError } from "@/api/client";
 import { Hobby, saveProfile } from "@/api/users";
 import { CITIES } from "@/constants/australia";
 import { HOBBIES } from "@/constants/hobbies";
+import { PrimaryButton } from "@/components/common/primary-button";
 import { Colors, Fonts } from "@/constants/theme";
 import { OnboardingContext } from "@/context/onboarding";
 import {
@@ -162,21 +163,12 @@ export default function SetProfileScreen() {
             </View>
           </View>
           {!!error && <Text style={styles.error}>{error}</Text>}
-          <Pressable
-            style={({ pressed }) => [
-              styles.btnLogin,
-              (!current.isFilled || isSubmitting) && styles.disabled,
-              pressed && styles.pressed,
-            ]}
+          <PrimaryButton
+            label="Next"
             disabled={!current.isFilled || isSubmitting}
             onPress={handleNext}
-          >
-            <Text
-              style={[styles.btnText, !current.isFilled && styles.disabledText]}
-            >
-              Next
-            </Text>
-          </Pressable>
+            style={styles.btnNext}
+          />
         </View>
       </View>
     </OnboardingContext.Provider>
@@ -224,23 +216,8 @@ const styles = StyleSheet.create({
     width: "33.33%",
     backgroundColor: Colors.primary[500],
   },
-  btnLogin: {
-    backgroundColor: Colors.primary[500],
-    paddingHorizontal: 12,
-    paddingVertical: 16,
-    alignSelf: "stretch",
+  btnNext: {
     marginHorizontal: 24,
-    borderRadius: 12,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  btnText: {
-    color: "#444",
-    fontFamily: Fonts.semiBold,
-    fontSize: 16,
-  },
-  disabled: {
-    backgroundColor: "#eeeeee",
   },
   error: {
     color: "#FF6435",
@@ -248,11 +225,5 @@ const styles = StyleSheet.create({
     fontSize: 12,
     marginHorizontal: 24,
     marginBottom: -12,
-  },
-  disabledText: {
-    color: "#999999",
-  },
-  pressed: {
-    opacity: 0.7,
   },
 });

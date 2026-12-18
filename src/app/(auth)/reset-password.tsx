@@ -1,4 +1,5 @@
 import { InputField } from "@/components/common/input-field";
+import { PrimaryButton } from "@/components/common/primary-button";
 import { Colors, Fonts } from "@/constants/theme";
 import { Image } from "expo-image";
 import { router } from "expo-router";
@@ -55,19 +56,7 @@ export default function ResetPasswordScreen() {
           />
         </View>
       </View>
-      <Pressable
-        style={({ pressed }) => [
-          styles.btnNext,
-          !isFilled && styles.disabled,
-          pressed && styles.pressed,
-        ]}
-        disabled={!isFilled}
-        accessibilityRole="button"
-      >
-        <Text style={[styles.btnText, !isFilled && styles.disabledText]}>
-          Next
-        </Text>
-      </Pressable>
+      <PrimaryButton label="Next" disabled={!isFilled} />
     </View>
   );
 }
@@ -104,29 +93,6 @@ const styles = StyleSheet.create({
     color: "#444",
     fontFamily: Fonts.regular,
     fontSize: 16,
-  },
-  btnNext: {
-    backgroundColor: Colors.primary[500],
-    paddingHorizontal: 12,
-    paddingVertical: 16,
-    alignSelf: "stretch",
-    borderRadius: 12,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  btnText: {
-    color: "#444",
-    fontFamily: Fonts.semiBold,
-    fontSize: 16,
-  },
-  disabled: {
-    backgroundColor: "#eeeeee",
-  },
-  disabledText: {
-    color: "#999999",
-  },
-  pressed: {
-    opacity: 0.7,
   },
   header: {
     alignItems: 'flex-start',

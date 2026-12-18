@@ -1,5 +1,6 @@
 import { checkId, signup } from "@/api/auth";
 import { InputField } from "@/components/common/input-field";
+import { PrimaryButton } from "@/components/common/primary-button";
 import { Colors, Fonts } from "@/constants/theme";
 import { router } from "expo-router";
 import { useState } from "react";
@@ -124,19 +125,12 @@ export default function SignupScreen() {
             </View>
           </View>
         </View>
-        <Pressable
-          style={({ pressed }) => [
-            styles.btnLogin,
-            !isFilled && styles.disabled,
-            pressed && styles.pressed,
-          ]}
+        <PrimaryButton
+          label="Next"
           disabled={!isFilled}
           onPress={handleSubmit}
-        >
-          <Text style={[styles.btnText, !isFilled && styles.disabledText]}>
-            Next
-          </Text>
-        </Pressable>
+          style={styles.btnNext}
+        />
       </View>
     </ScrollView>
   );
@@ -186,28 +180,7 @@ const styles = StyleSheet.create({
     gap: 16,
     alignSelf: "stretch",
   },
-  btnLogin: {
-    backgroundColor: Colors.primary[500],
-    paddingHorizontal: 12,
-    paddingVertical: 16,
-    alignSelf: "stretch",
+  btnNext: {
     marginHorizontal: 24,
-    borderRadius: 12,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  btnText: {
-    color: "#444",
-    fontFamily: Fonts.semiBold,
-    fontSize: 16,
-  },
-  disabled: {
-    backgroundColor: "#eeeeee",
-  },
-  disabledText: {
-    color: "#999999",
-  },
-  pressed: {
-    opacity: 0.7,
   },
 });

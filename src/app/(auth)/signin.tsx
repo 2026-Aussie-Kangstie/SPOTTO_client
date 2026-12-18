@@ -1,5 +1,6 @@
 import { googleLogin, login } from "@/api/auth";
 import { InputField } from "@/components/common/input-field";
+import { PrimaryButton } from "@/components/common/primary-button";
 import { Colors, Fonts } from "@/constants/theme";
 import { useGoogleLogin } from "@/hooks/use-google-login";
 import { Image } from "expo-image";
@@ -79,21 +80,11 @@ export default function SigninScreen() {
           <View style={styles.loginWrap}>
             <View style={styles.btnWrap}>
               <View style={styles.btnLoginWrap}>
-                <Pressable
-                  style={({ pressed }) => [
-                    styles.btnLogin,
-                    !isFilled && styles.disabled,
-                    pressed && styles.pressed,
-                  ]}
+                <PrimaryButton
+                  label="Log in"
                   disabled={!isFilled}
                   onPress={handleLogin}
-                >
-                  <Text
-                    style={[styles.btnText, !isFilled && styles.disabledText]}
-                  >
-                    Log in
-                  </Text>
-                </Pressable>
+                />
                 <Pressable
                   onPress={() => router.push("/(auth)/signup")}
                   style={({ pressed }) => [
@@ -188,26 +179,6 @@ const styles = StyleSheet.create({
     gap: 12,
     alignItems: "center",
     alignSelf: "stretch",
-  },
-  btnLogin: {
-    backgroundColor: Colors.primary[500],
-    paddingHorizontal: 12,
-    paddingVertical: 16,
-    alignSelf: "stretch",
-    borderRadius: 12,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  btnText: {
-    color: "#444",
-    fontFamily: Fonts.semiBold,
-    fontSize: 16,
-  },
-  disabled: {
-    backgroundColor: "#eeeeee",
-  },
-  disabledText: {
-    color: "#999999",
   },
   pressed: {
     opacity: 0.7,
