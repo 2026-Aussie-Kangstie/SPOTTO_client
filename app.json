@@ -35,7 +35,13 @@
           "imageWidth": 200
         }
       ],
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "@react-native-google-signin/google-signin",
+        {
+          "iosUrlScheme": "com.googleusercontent.apps.539904125711-2ar25hd7bksv6vohuvtt1gobcrmv95jj"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

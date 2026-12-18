@@ -3,10 +3,36 @@ import { useIdTokenAuthRequest } from "expo-auth-session/providers/google";
 import * as WebBrowser from "expo-web-browser";
 import { Platform } from "react-native";
 
-// 구글 로그인 팝업이 /signin으로 돌아왔을 때 결과를 넘기고 창을 닫는다.
 WebBrowser.maybeCompleteAuthSession();
 
-// 지금은 웹만 지원한다. 앱은 네이티브 라이브러리와 개발 빌드가 필요하다.
+type NativeGoogleSignin =
+  typeof import("@react-native-google-signin/google-signin");
+
+let nativeGoogleSignin: NativeGoogleSignin | null = null;
+
+function loadNativeGoogleSignin() {
+  if (nativeGoogleSignin) return nativeGoogleSignin;
+  try {
+    nativeGoogleSignin = require("@react-native-google-signin/google-signin");
+  } catch {
+    throw new Error("Google login needs a development build.");
+  }
+  nativeGoogleSignin!.GoogleSignin.configure({
+    webClientId: process.env.EXPO_PUBLIC_GOOGLE_CLIENT_ID,
+    iosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID,
+  });
+  return nativeGoogleSignin!;
+}
+
+async function getNativeIdToken(): Promise<string | null> {
+  const { GoogleSignin, isSuccessResponse } = loadNativeGoogleSignin();
+  await GoogleSignin.hasPlayServices();
+  const response = await GoogleSignin.signIn();
+  if (!isSuccessResponse(response)) return null;
+  if (!response.data.idToken) throw new Error("Google login failed");
+  return response.data.idToken;
+}
+
 export function useGoogleLogin() {
   const [request, , promptAsync] = useIdTokenAuthRequest({
     clientId: process.env.EXPO_PUBLIC_GOOGLE_CLIENT_ID,
@@ -14,11 +40,8 @@ export function useGoogleLogin() {
     selectAccount: true,
   });
 
-  /** 구글 idToken을 돌려준다. 사용자가 창을 닫으면 null. */
   const getGoogleIdToken = async (): Promise<string | null> => {
-    if (Platform.OS !== "web") {
-      throw new Error("Google login is only available on web for now.");
-    }
+    if (Platform.OS !== "web") return getNativeIdToken();
 
     const result = await promptAsync();
     if (result.type === "error") {
@@ -29,5 +52,5 @@ export function useGoogleLogin() {
     return result.params.id_token;
   };
 
-  return { isReady: !!request, getGoogleIdToken };
+  return { isReady: Platform.OS !== "web" || !!request, getGoogleIdToken };
 }
