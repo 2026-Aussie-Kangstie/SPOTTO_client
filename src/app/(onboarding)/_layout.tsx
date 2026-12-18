@@ -8,6 +8,7 @@ import {
   clearDraft,
   clearTokens,
   getDraft,
+  getHasProfile,
   saveDraft,
   saveHasProfile,
 } from "@/lib/token-storage";
@@ -27,6 +28,13 @@ export default function SetProfileScreen() {
   const [hobby, setHobby] = useState("");
   const [isDraftLoaded, setIsDraftLoaded] = useState(false);
 
+  useEffect(() => {
+    getHasProfile()
+      .then((hasProfile) => {
+        if (hasProfile) router.replace("/");
+      })
+      .catch((err) => console.warn(err));
+  }, []);
 
   useEffect(() => {
     getDraft()
