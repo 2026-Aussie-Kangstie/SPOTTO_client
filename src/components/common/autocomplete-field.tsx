@@ -17,6 +17,7 @@ interface AutocompleteFieldProps {
   setter: (text: string) => void;
   options: readonly string[];
   disabled?: boolean;
+  error?: string;
 }
 
 const keepFocusOnWeb =
@@ -31,6 +32,7 @@ export function AutocompleteField({
   setter,
   options,
   disabled = false,
+  error,
 }: AutocompleteFieldProps) {
   const [isOpen, setIsOpen] = useState(false);
 
@@ -57,6 +59,7 @@ export function AutocompleteField({
         value={value}
         setter={handleChange}
         disabled={disabled}
+        error={error}
         onFocus={() => setIsOpen(true)}
         onBlur={() => setIsOpen(false)}
       />

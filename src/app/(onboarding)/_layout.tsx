@@ -1,10 +1,11 @@
 import { ApiError } from "@/api/client";
 import { Hobby, saveProfile } from "@/api/users";
-import { CITIES } from "@/constants/australia";
 import { HOBBIES } from "@/constants/hobbies";
 import { PrimaryButton } from "@/components/common/primary-button";
 import { Colors, Fonts } from "@/constants/theme";
+import { getStateCode } from "@/constants/australia";
 import { OnboardingContext } from "@/context/onboarding";
+import { useLocations } from "@/hooks/use-locations";
 import {
   clearDraft,
   clearTokens,
@@ -28,6 +29,7 @@ export default function SetProfileScreen() {
   const [nickname, setNickname] = useState("");
   const [hobby, setHobby] = useState("");
   const [isDraftLoaded, setIsDraftLoaded] = useState(false);
+  const { cities } = useLocations(state);
 
   useEffect(() => {
     getHasProfile()
@@ -59,7 +61,7 @@ export default function SetProfileScreen() {
     {
       "/location": {
         step: 1,
-        isFilled: !!CITIES[state]?.includes(location),
+        isFilled: cities.includes(location),
         next: "/nickname",
       },
       "/nickname": { step: 2, isFilled: !!nickname.trim(), next: "/hobby" },
@@ -79,7 +81,7 @@ export default function SetProfileScreen() {
     setError("");
     try {
       await saveProfile({
-        state,
+        state: getStateCode(state) ?? state,
         location,
         nickname: nickname.trim(),
         hobby: hobby.toUpperCase() as Hobby,

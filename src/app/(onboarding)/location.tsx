@@ -1,7 +1,8 @@
 import { AutocompleteField } from "@/components/common/autocomplete-field";
-import { CITIES, STATES } from "@/constants/australia";
+import { STATES } from "@/constants/australia";
 import { Colors, Fonts } from "@/constants/theme";
 import { useOnboarding } from "@/context/onboarding";
+import { useLocations } from "@/hooks/use-locations";
 import { useRef } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
@@ -9,8 +10,13 @@ export default function LocationScreen() {
   const { state, setState, location, setLocation } = useOnboarding();
 
   const lastState = useRef(state);
-  const cities = CITIES[state] ?? [];
+  const { cities, isLoading, error } = useLocations(state);
   const isStateSelected = STATES.includes(state);
+  const locationPlaceholder = !isStateSelected
+    ? "Select a state first"
+    : isLoading
+      ? "Loading..."
+      : (cities[0] ?? "");
 
   const handleStateChange = (text: string) => {
     if (STATES.includes(state)) lastState.current = state;
@@ -29,18 +35,19 @@ export default function LocationScreen() {
       </View>
       <AutocompleteField
         label="States / Territories"
-        placeholder="Victoria"
+        placeholder="Victoria (VIC)"
         value={state}
         setter={handleStateChange}
         options={STATES}
       />
       <AutocompleteField
         label="location"
-        placeholder={cities[0] ?? "Select a state first"}
+        placeholder={locationPlaceholder}
         value={location}
         setter={setLocation}
         options={cities}
-        disabled={!isStateSelected}
+        disabled={!isStateSelected || isLoading}
+        error={error}
       />
     </View>
   );
