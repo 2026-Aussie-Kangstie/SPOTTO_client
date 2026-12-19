@@ -1,4 +1,5 @@
-import { Fonts } from "@/constants/theme";
+import { Colors, Fonts } from "@/constants/theme";
+import { useState } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
 
 interface InputFieldProps {
@@ -29,10 +30,23 @@ export function InputField({
   onFocus,
   onBlur,
 }: InputFieldProps) {
+  const [isFocused, setIsFocused] = useState(false);
+
+  const handleFocus = () => {
+    setIsFocused(true);
+    onFocus?.();
+  };
+
+  const handleBlur = () => {
+    setIsFocused(false);
+    onBlur?.();
+  };
+
   const input = (
     <TextInput
       style={[
         variant === "stacked" ? styles.stackedInput : styles.insetInput,
+        variant === "stacked" && isFocused && styles.focused,
         disabled && styles.disabled,
       ]}
       editable={!disabled}
@@ -44,15 +58,15 @@ export function InputField({
       onChangeText={setter}
       autoCapitalize="none"
       secureTextEntry={secure}
-      onFocus={onFocus}
-      onBlur={onBlur}
+      onFocus={handleFocus}
+      onBlur={handleBlur}
     />
   );
 
   if (variant === "inset") {
     return (
       <View style={styles.inputNoticeWrap}>
-        <View style={styles.insetBox}>
+        <View style={[styles.insetBox, isFocused && styles.focused]}>
           <Text style={styles.insetLabel}>{label}</Text>
           {input}
         </View>
@@ -95,6 +109,8 @@ const styles = StyleSheet.create({
     borderColor: "#D9D9D9",
     borderRadius: 12,
     backgroundColor: "#FFF",
+    outlineStyle: "solid",
+    outlineWidth: 0,
     fontFamily: Fonts.medium,
     fontSize: 16,
   },
@@ -107,6 +123,10 @@ const styles = StyleSheet.create({
     color: "#FF6435",
     fontFamily: Fonts.medium,
     fontSize: 12,
+  },
+
+  focused: {
+    borderColor: Colors.primary[500],
   },
 
   disabled: {
