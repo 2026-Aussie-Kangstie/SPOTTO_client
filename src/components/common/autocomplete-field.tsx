@@ -25,6 +25,8 @@ const keepFocusOnWeb =
     ? { onMouseDown: (e: { preventDefault: () => void }) => e.preventDefault() }
     : {};
 
+const MAX_RESULTS = 50;
+
 export function AutocompleteField({
   label,
   placeholder,
@@ -37,10 +39,18 @@ export function AutocompleteField({
   const [isOpen, setIsOpen] = useState(false);
 
   const keyword = value.trim().toLowerCase();
-  const matches = options.filter((o) => o.toLowerCase().includes(keyword));
+  const startsWith: string[] = [];
+  const includes: string[] = [];
+  for (const option of options) {
+    const lower = option.toLowerCase();
+    if (lower.startsWith(keyword)) startsWith.push(option);
+    else if (lower.includes(keyword)) includes.push(option);
+    if (startsWith.length > MAX_RESULTS) break;
+  }
+  const hasMore = startsWith.length + includes.length > MAX_RESULTS;
+  const matches = [...startsWith, ...includes].slice(0, MAX_RESULTS);
 
   const handleChange = (text: string) => {
-    // "victoria"처럼 대소문자만 다르면 목록에 있는 이름으로 맞춘다.
     const exact = options.find((o) => o.toLowerCase() === text.toLowerCase());
     setter(exact ?? text);
     setIsOpen(true);
@@ -79,6 +89,9 @@ export function AutocompleteField({
                 <Text style={styles.optionText}>{option}</Text>
               </Pressable>
             ))}
+            {hasMore && (
+              <Text style={styles.empty}>Keep typing to see more</Text>
+            )}
             {matches.length === 0 && (
               <Text style={styles.empty}>No results</Text>
             )}
