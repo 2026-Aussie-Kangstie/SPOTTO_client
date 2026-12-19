@@ -76,11 +76,12 @@ export function AutocompleteField({
       {isOpen && !disabled && (
         <View style={styles.list} {...keepFocusOnWeb}>
           <ScrollView keyboardShouldPersistTaps="handled" nestedScrollEnabled>
-            {matches.map((option) => (
+            {matches.map((option, index) => (
               <Pressable
                 key={option}
                 style={({ pressed }) => [
                   styles.option,
+                  index === 0 && styles.optionFirst,
                   pressed && styles.pressed,
                 ]}
                 accessibilityRole="button"
@@ -124,9 +125,14 @@ const styles = StyleSheet.create({
   },
   option: {
     padding: 12,
+    borderBottomWidth: 0.5,
+    borderBottomColor: "#D9D9D9",
+  },
+  optionFirst: {
+    backgroundColor: "#FAFAFA",
   },
   optionText: {
-    color: "#444",
+    color: "#666",
     fontFamily: Fonts.medium,
     fontSize: 16,
   },
