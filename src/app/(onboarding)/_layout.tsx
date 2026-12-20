@@ -16,7 +16,15 @@ import {
 } from "@/lib/token-storage";
 import { Href, router, Stack, usePathname } from "expo-router";
 import { useEffect, useState } from "react";
-import { Image, Pressable, StyleSheet, Text, View } from "react-native";
+import {
+  Image,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -126,7 +134,11 @@ export default function SetProfileScreen() {
         setHobby,
       }}
     >
-      <View style={styles.screen}>
+      <KeyboardAvoidingView
+        style={styles.screen}
+        behavior={Platform.OS === "ios" ? "position" : undefined}
+        contentContainerStyle={styles.keyboardContent}
+      >
         <View style={styles.content}>
           <View style={styles.wrapTop}>
             <View>
@@ -172,7 +184,7 @@ export default function SetProfileScreen() {
             style={styles.btnNext}
           />
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </OnboardingContext.Provider>
   );
 }
@@ -182,6 +194,9 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "#FFFFFF",
     paddingBottom: 24,
+  },
+  keyboardContent: {
+    flex: 1,
   },
   content: {
     flex: 1,

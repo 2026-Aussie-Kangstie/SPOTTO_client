@@ -51,6 +51,8 @@ export default function SigninScreen() {
 
   return (
     <ScrollView
+      automaticallyAdjustKeyboardInsets
+      keyboardShouldPersistTaps="handled"
       style={[
         styles.screen,
         { paddingTop: insets.top, paddingBottom: insets.bottom },

@@ -73,6 +73,8 @@ export default function SignupScreen() {
 
   return (
     <ScrollView
+      automaticallyAdjustKeyboardInsets
+      keyboardShouldPersistTaps="handled"
       style={styles.screen}
       contentContainerStyle={{ paddingBottom: insets.bottom }}
     >
