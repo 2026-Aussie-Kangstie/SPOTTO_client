@@ -171,7 +171,7 @@ export default function SetProfileScreen() {
                 screenOptions={{
                   headerShown: false,
                   contentStyle: { backgroundColor: "#FFFFFF" },
-                  animation: "fade",
+                  animation: "none",
                 }}
               />
             </View>
