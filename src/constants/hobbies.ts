@@ -1,5 +1,5 @@
 export const HOBBIES: Record<string, string> = {
-  Photo: "ex) Tennis",
+  Sport: "ex) Tennis",
   Food: "ex) BBQ",
   Shopping: "ex)",
   Culture: "ex)",
