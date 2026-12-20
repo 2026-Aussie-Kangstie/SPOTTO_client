@@ -18,9 +18,8 @@ import { Href, router, Stack, usePathname } from "expo-router";
 import { useEffect, useState } from "react";
 import {
   Image,
-  KeyboardAvoidingView,
-  Platform,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   View,
@@ -134,10 +133,12 @@ export default function SetProfileScreen() {
         setHobby,
       }}
     >
-      <KeyboardAvoidingView
+      <ScrollView
         style={styles.screen}
-        behavior={Platform.OS === "ios" ? "position" : undefined}
         contentContainerStyle={styles.keyboardContent}
+        automaticallyAdjustKeyboardInsets
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
       >
         <View style={styles.content}>
           <View style={styles.wrapTop}>
@@ -184,7 +185,7 @@ export default function SetProfileScreen() {
             style={styles.btnNext}
           />
         </View>
-      </KeyboardAvoidingView>
+      </ScrollView>
     </OnboardingContext.Provider>
   );
 }
@@ -196,7 +197,7 @@ const styles = StyleSheet.create({
     paddingBottom: 24,
   },
   keyboardContent: {
-    flex: 1,
+    flexGrow: 1,
   },
   content: {
     flex: 1,
