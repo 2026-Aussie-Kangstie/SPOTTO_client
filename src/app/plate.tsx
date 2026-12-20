@@ -97,7 +97,7 @@ export default function PlateScreen() {
 
       <View style={styles.wrapText}>
         <Text style={styles.title}>Welcome</Text>
-        <Text style={styles.note}>Please enter your email and password.</Text>
+        <Text style={styles.note}>Everything's ready. Let's start Spotto!</Text>
       </View>
 
       <PrimaryButton
