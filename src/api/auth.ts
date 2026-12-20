@@ -1,5 +1,7 @@
 import {
   clearDraft,
+  clearTokens,
+  getRefreshToken,
   saveHasPlate,
   saveHasProfile,
   saveTokens,
@@ -57,4 +59,18 @@ export function checkId(id: string) {
   return request<CheckIdResponse>(
     `/auth/check-id?id=${encodeURIComponent(id)}`,
   );
+}
+
+export async function logout() {
+  try {
+    const refreshToken = await getRefreshToken();
+    if (refreshToken) {
+      await request("/auth/logout", {
+        method: "POST",
+        body: { refreshToken },
+      });
+    }
+  } finally {
+    await clearTokens();
+  }
 }
