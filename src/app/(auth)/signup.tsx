@@ -83,7 +83,7 @@ export default function SignupScreen() {
           <View
             style={[
               styles.topBanner,
-              { height: 195, paddingTop: insets.top + 12 },
+              { height: 195 + insets.top, paddingTop: insets.top + 12 },
             ]}
           >
             <Pressable hitSlop={12} onPress={() => router.back()}>

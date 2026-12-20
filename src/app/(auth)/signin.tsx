@@ -55,11 +55,11 @@ export default function SigninScreen() {
       keyboardShouldPersistTaps="handled"
       style={[
         styles.screen,
-        { paddingTop: insets.top, paddingBottom: insets.bottom },
+        { paddingBottom: insets.bottom },
       ]}
     >
       <View style={styles.wrap}>
-        <View style={[styles.topBanner, { height: 220 }]}></View>
+        <View style={[styles.topBanner, { height: 220 + insets.top }]}></View>
         <View style={styles.wrapBottom}>
           <View style={styles.signinInput}>
             <View style={styles.wrapText}>

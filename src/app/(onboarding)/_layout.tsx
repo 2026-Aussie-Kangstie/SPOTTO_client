@@ -143,7 +143,12 @@ export default function SetProfileScreen() {
         <View style={styles.content}>
           <View style={styles.wrapTop}>
             <View>
-              <View style={[styles.topBanner, { paddingTop: insets.top + 12 }]}>
+              <View
+                style={[
+                  styles.topBanner,
+                  { height: 220 + insets.top, paddingTop: insets.top + 12 },
+                ]}
+              >
                 <Pressable
                   style={styles.btnBack}
                   hitSlop={12}
