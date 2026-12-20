@@ -6,7 +6,6 @@ import {
 import { Redirect } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
 
 type StartScreen = "signin" | "onboarding" | "plate" | "main";
 
@@ -38,17 +37,5 @@ export default function HomeScreen() {
     return <Redirect href="/(onboarding)/location" />;
   if (screen === "plate") return <Redirect href="/plate" />;
 
-  return (
-    <View style={styles.container}>
-      <Text>SPOTTO</Text>
-    </View>
-  );
+  return <Redirect href="/map" />;
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});

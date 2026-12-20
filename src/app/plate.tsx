@@ -43,7 +43,9 @@ export default function PlateScreen() {
       });
   }, []);
 
-  const handlesubmit = () => {};
+  const handlesubmit = () => {
+    router.replace("/map");
+  };
 
   const handleBack = () => {
     if (router.canGoBack()) router.back();
