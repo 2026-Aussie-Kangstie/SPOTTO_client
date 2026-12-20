@@ -74,7 +74,10 @@ export function AutocompleteField({
         onBlur={() => setIsOpen(false)}
       />
       {isOpen && !disabled && (
-        <View style={styles.list} {...keepFocusOnWeb}>
+        <View
+          style={[styles.list, Platform.OS === "web" && styles.listFloating]}
+          {...keepFocusOnWeb}
+        >
           <ScrollView keyboardShouldPersistTaps="handled" nestedScrollEnabled>
             {matches.map((option, index) => (
               <Pressable
@@ -111,10 +114,6 @@ const styles = StyleSheet.create({
     zIndex: 1,
   },
   list: {
-    position: "absolute",
-    top: "100%",
-    left: 0,
-    right: 0,
     marginTop: 4,
     maxHeight: 176,
     borderWidth: 1,
@@ -122,6 +121,12 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     backgroundColor: "#FFF",
     overflow: "hidden",
+  },
+  listFloating: {
+    position: "absolute",
+    top: "100%",
+    left: 0,
+    right: 0,
   },
   option: {
     padding: 12,
