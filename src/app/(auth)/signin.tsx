@@ -9,6 +9,12 @@ import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+function getNextRoute(hasProfile: boolean, hasPlate: boolean) {
+  if (!hasProfile) return "/(onboarding)/location";
+  if (!hasPlate) return "/plate";
+  return "/";
+}
+
 export default function SigninScreen() {
   const [id, setId] = useState("");
   const [password, setPassword] = useState("");
@@ -20,10 +26,10 @@ export default function SigninScreen() {
   const handleLogin = async () => {
     try {
       setError("");
-      const { hasProfile } = await login(id, password);
+      const { hasProfile, hasPlate } = await login(id, password);
       setId("");
       setPassword("");
-      router.push(hasProfile ? "/" : "/(onboarding)/location");
+      router.push(getNextRoute(hasProfile, hasPlate));
     } catch (err) {
       console.warn(err);
       setError(err instanceof Error ? err.message : "Login failed");
@@ -35,8 +41,8 @@ export default function SigninScreen() {
       setError("");
       const idToken = await getGoogleIdToken();
       if (!idToken) return;
-      const { hasProfile } = await googleLogin(idToken);
-      router.push(hasProfile ? "/" : "/(onboarding)/location");
+      const { hasProfile, hasPlate } = await googleLogin(idToken);
+      router.push(getNextRoute(hasProfile, hasPlate));
     } catch (err) {
       console.warn(err);
       setError(err instanceof Error ? err.message : "Google login failed");
