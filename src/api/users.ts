@@ -1,6 +1,7 @@
 import { request } from "./client";
 
 export type Hobby =
+  | "SPORT"
   | "PHOTO"
   | "FOOD"
   | "SHOPPING"
@@ -25,4 +26,13 @@ export function saveProfile(profile: ProfileRequest) {
     method: "POST",
     body: profile,
   });
+}
+
+export type PlateResponse = {
+  plateNumber: string;
+  region: string;
+};
+
+export function issuePlate() {
+  return request<PlateResponse>("/users/me/plate", { method: "POST" });
 }

@@ -1,13 +1,109 @@
+import { ApiError } from "@/api/client";
+import { issuePlate } from "@/api/users";
+import { saveHasPlate } from "@/lib/token-storage";
 import { PrimaryButton } from "@/components/common/primary-button";
-import { StyleSheet, View } from "react-native";
+import { Colors, Fonts } from "@/constants/theme";
+import { router } from "expo-router";
+import { useEffect, useRef, useState } from "react";
+import { Image, Pressable, StyleSheet, Text, View } from "react-native";
+import Animated from "react-native-reanimated";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+const plateAppear = {
+  from: { transform: [{ translateY: 154 }, { scale: 0.5 }] },
+  to: { transform: [{ translateY: 0 }, { scale: 1 }] },
+};
 
 export default function PlateScreen() {
-  const handlesubmit = () => {
-    //TODO:: 머냐 그 번호판 post api 연결하기 (장하은 갈구기 스타트)
+  const insets = useSafeAreaInsets();
+  const [plate, setPlate] = useState<string[] | null>(null);
+  const [error, setError] = useState("");
+  const hasRequested = useRef(false);
+
+  useEffect(() => {
+    if (hasRequested.current) return;
+    hasRequested.current = true;
+
+    issuePlate()
+      .then(async ({ plateNumber }) => {
+        setPlate(plateNumber.split("-"));
+        await saveHasPlate(true);
+      })
+      .catch(async (e) => {
+        if (e instanceof ApiError && e.status === 401) {
+          router.replace("/(auth)/signin");
+          return;
+        }
+        if (e instanceof ApiError && e.status === 409) {
+          await saveHasPlate(true);
+          router.replace("/");
+          return;
+        }
+        setError(e instanceof Error ? e.message : "Couldn't issue your plate.");
+      });
+  }, []);
+
+  const handlesubmit = () => {};
+
+  const handleBack = () => {
+    if (router.canGoBack()) router.back();
   };
+
   return (
-    <View style={styles.screen}>
-      <PrimaryButton label="Finish" onPress={handlesubmit} />
+    <View
+      style={[
+        styles.screen,
+        { paddingTop: insets.top, paddingBottom: insets.bottom + 24 },
+      ]}
+    >
+      <View style={styles.plateArea} pointerEvents="none">
+        {plate && (
+          <Animated.View
+            style={[
+              styles.plate,
+              {
+                animationName: plateAppear,
+                animationDuration: 1000,
+                animationDelay: 100,
+                animationTimingFunction: "ease-in-out",
+                animationFillMode: "both",
+              },
+            ]}
+          >
+            <View style={styles.plateInner}>
+              {plate.map((part, index) => (
+                <Text key={index} style={styles.plateText}>
+                  {part}
+                </Text>
+              ))}
+            </View>
+          </Animated.View>
+        )}
+        {!!error && <Text style={styles.error}>{error}</Text>}
+      </View>
+
+      <View style={styles.header}>
+        <Pressable
+          hitSlop={12}
+          accessibilityRole="button"
+          accessibilityLabel="Back"
+          onPress={handleBack}
+        >
+          <Image source={require("@/assets/images/arrow.png")} />
+        </Pressable>
+      </View>
+
+      <View style={styles.wrapText}>
+        <Text style={styles.title}>Welcome</Text>
+        <Text style={styles.note}>Please enter your email and password.</Text>
+      </View>
+
+      <PrimaryButton
+        label="Let's Spotto"
+        onPress={handlesubmit}
+        disabled={!plate}
+        style={styles.btnNext}
+      />
     </View>
   );
 }
@@ -15,8 +111,70 @@ export default function PlateScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    paddingBottom: 24,
     backgroundImage:
       "linear-gradient(180deg, #FFFFFF 0%, rgba(255, 201, 53, 0.5) 100%)",
+  },
+  header: {
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    alignItems: "flex-start",
+  },
+  wrapText: {
+    flex: 1,
+    marginTop: 144,
+    paddingHorizontal: 20,
+    alignItems: "center",
+    gap: 22,
+  },
+  title: {
+    color: Colors.primary[500],
+    fontFamily: Fonts.semiBold,
+    fontSize: 32,
+    textAlign: "center",
+  },
+  note: {
+    color: "#444",
+    fontFamily: Fonts.regular,
+    fontSize: 16,
+    textAlign: "center",
+  },
+  plateArea: {
+    position: "absolute",
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  plate: {
+    width: 260,
+    padding: 4,
+    backgroundColor: Colors.primary[500],
+  },
+  plateInner: {
+    height: 80,
+    padding: 12,
+    borderWidth: 2,
+    borderColor: Colors.primary[900],
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 20,
+  },
+  plateText: {
+    color: Colors.primary[900],
+    fontFamily: Fonts.bold,
+    fontSize: 48,
+  },
+  error: {
+    color: "#FF6435",
+    fontFamily: Fonts.medium,
+    fontSize: 12,
+    textAlign: "center",
+    paddingHorizontal: 20,
+  },
+  btnNext: {
+    marginHorizontal: 20,
   },
 });

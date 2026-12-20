@@ -4,6 +4,7 @@ import { Platform } from "react-native";
 const ACCESS_KEY = "accessToken";
 const REFRESH_KEY = "refreshToken";
 const PROFILE_KEY = "hasProfile";
+const PLATE_KEY = "hasPlate";
 const DRAFT_KEY = "onboardingDraft";
 
 export type OnboardingDraft = {
@@ -52,6 +53,10 @@ export const saveHasProfile = (hasProfile: boolean) =>
 export const getHasProfile = async () =>
   (await getItem(PROFILE_KEY)) !== "false";
 
+export const saveHasPlate = (hasPlate: boolean) =>
+  setItem(PLATE_KEY, String(!!hasPlate));
+export const getHasPlate = async () => (await getItem(PLATE_KEY)) !== "false";
+
 let draftQueue: Promise<void> = Promise.resolve();
 
 function enqueueDraft(task: () => Promise<void>) {
@@ -74,4 +79,5 @@ export async function clearTokens() {
   await removeItem(ACCESS_KEY);
   await removeItem(REFRESH_KEY);
   await removeItem(PROFILE_KEY);
+  await removeItem(PLATE_KEY);
 }

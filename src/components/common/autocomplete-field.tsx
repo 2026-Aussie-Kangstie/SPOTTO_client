@@ -17,12 +17,15 @@ interface AutocompleteFieldProps {
   setter: (text: string) => void;
   options: readonly string[];
   disabled?: boolean;
+  error?: string;
 }
 
 const keepFocusOnWeb =
   Platform.OS === "web"
     ? { onMouseDown: (e: { preventDefault: () => void }) => e.preventDefault() }
     : {};
+
+const MAX_RESULTS = 50;
 
 export function AutocompleteField({
   label,
@@ -31,14 +34,23 @@ export function AutocompleteField({
   setter,
   options,
   disabled = false,
+  error,
 }: AutocompleteFieldProps) {
   const [isOpen, setIsOpen] = useState(false);
 
   const keyword = value.trim().toLowerCase();
-  const matches = options.filter((o) => o.toLowerCase().includes(keyword));
+  const startsWith: string[] = [];
+  const includes: string[] = [];
+  for (const option of options) {
+    const lower = option.toLowerCase();
+    if (lower.startsWith(keyword)) startsWith.push(option);
+    else if (lower.includes(keyword)) includes.push(option);
+    if (startsWith.length > MAX_RESULTS) break;
+  }
+  const hasMore = startsWith.length + includes.length > MAX_RESULTS;
+  const matches = [...startsWith, ...includes].slice(0, MAX_RESULTS);
 
   const handleChange = (text: string) => {
-    // "victoria"처럼 대소문자만 다르면 목록에 있는 이름으로 맞춘다.
     const exact = options.find((o) => o.toLowerCase() === text.toLowerCase());
     setter(exact ?? text);
     setIsOpen(true);
@@ -57,17 +69,19 @@ export function AutocompleteField({
         value={value}
         setter={handleChange}
         disabled={disabled}
+        error={error}
         onFocus={() => setIsOpen(true)}
         onBlur={() => setIsOpen(false)}
       />
       {isOpen && !disabled && (
         <View style={styles.list} {...keepFocusOnWeb}>
           <ScrollView keyboardShouldPersistTaps="handled" nestedScrollEnabled>
-            {matches.map((option) => (
+            {matches.map((option, index) => (
               <Pressable
                 key={option}
                 style={({ pressed }) => [
                   styles.option,
+                  index === 0 && styles.optionFirst,
                   pressed && styles.pressed,
                 ]}
                 accessibilityRole="button"
@@ -76,6 +90,9 @@ export function AutocompleteField({
                 <Text style={styles.optionText}>{option}</Text>
               </Pressable>
             ))}
+            {hasMore && (
+              <Text style={styles.empty}>Keep typing to see more</Text>
+            )}
             {matches.length === 0 && (
               <Text style={styles.empty}>No results</Text>
             )}
@@ -108,9 +125,14 @@ const styles = StyleSheet.create({
   },
   option: {
     padding: 12,
+    borderBottomWidth: 0.5,
+    borderBottomColor: "#D9D9D9",
+  },
+  optionFirst: {
+    backgroundColor: "#FAFAFA",
   },
   optionText: {
-    color: "#444",
+    color: "#666",
     fontFamily: Fonts.medium,
     fontSize: 16,
   },

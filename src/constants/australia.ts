@@ -1,16 +1,17 @@
-export const STATES = [
-  "New South Wales", "Victoria", "Queensland", "Western Australia",
-  "South Australia", "Tasmania", "Australian Capital Territory", "Northern Territory",
-];
+const STATE_LIST = [
+  { name: "New South Wales", code: "NSW" },
+  { name: "Victoria", code: "VIC" },
+  { name: "Queensland", code: "QLD" },
+  { name: "Western Australia", code: "WA" },
+  { name: "South Australia", code: "SA" },
+  { name: "Tasmania", code: "TAS" },
+  { name: "Australian Capital Territory", code: "ACT" },
+  { name: "Northern Territory", code: "NT" },
+] as const;
 
-// 임시 목록. 지역 API가 나오면 서버에서 받아온 값으로 바꾼다.
-export const CITIES: Record<string, string[]> = {
-  "New South Wales": ["Sydney", "Newcastle", "Wollongong", "Central Coast", "Maitland", "Albury", "Wagga Wagga", "Port Macquarie", "Tamworth", "Orange", "Dubbo", "Bathurst", "Coffs Harbour", "Lismore"],
-  Victoria: ["Melbourne", "Geelong", "Ballarat", "Bendigo", "Shepparton", "Mildura", "Warrnambool", "Wodonga", "Traralgon"],
-  Queensland: ["Brisbane", "Gold Coast", "Sunshine Coast", "Townsville", "Cairns", "Toowoomba", "Mackay", "Rockhampton", "Bundaberg", "Hervey Bay", "Gladstone"],
-  "Western Australia": ["Perth", "Mandurah", "Bunbury", "Geraldton", "Kalgoorlie", "Albany", "Busselton", "Broome", "Karratha"],
-  "South Australia": ["Adelaide", "Mount Gambier", "Whyalla", "Murray Bridge", "Port Lincoln", "Port Augusta", "Port Pirie", "Victor Harbor"],
-  Tasmania: ["Hobart", "Launceston", "Devonport", "Burnie"],
-  "Australian Capital Territory": ["Canberra"],
-  "Northern Territory": ["Darwin", "Palmerston", "Alice Springs", "Katherine"],
-};
+export const STATES = STATE_LIST.map(({ name, code }) => `${name} (${code})`);
+
+export function getStateCode(label: string) {
+  return STATE_LIST.find(({ name, code }) => `${name} (${code})` === label)
+    ?.code;
+}

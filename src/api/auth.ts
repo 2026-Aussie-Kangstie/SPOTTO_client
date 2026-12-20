@@ -1,4 +1,9 @@
-import { clearDraft, saveHasProfile, saveTokens } from "@/lib/token-storage";
+import {
+  clearDraft,
+  saveHasPlate,
+  saveHasProfile,
+  saveTokens,
+} from "@/lib/token-storage";
 import { request } from "./client";
 
 export type SignupResponse = {
@@ -32,6 +37,7 @@ export async function login(id: string, password: string) {
   await clearDraft();
   await saveTokens(data.accessToken, data.refreshToken);
   await saveHasProfile(data.hasProfile);
+  await saveHasPlate(data.hasPlate);
   return data;
 }
 
@@ -43,6 +49,7 @@ export async function googleLogin(idToken: string) {
   await clearDraft();
   await saveTokens(data.accessToken, data.refreshToken);
   await saveHasProfile(data.hasProfile);
+  await saveHasPlate(data.hasPlate);
   return data;
 }
 
