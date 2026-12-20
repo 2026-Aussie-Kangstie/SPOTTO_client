@@ -11,7 +11,13 @@ const SYDNEY = {
 export default function MapScreen() {
   return (
     <View style={styles.screen}>
-      <MapView style={styles.map} initialRegion={SYDNEY} />
+      <MapView
+        mapType="standard"
+        pitchEnabled={false}
+        showsBuildings={false}
+        style={styles.map}
+        initialRegion={SYDNEY}
+      />
     </View>
   );
 }
