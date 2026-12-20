@@ -1,5 +1,5 @@
+import { logout } from "@/api/auth";
 import { PrimaryButton } from "@/components/common/primary-button";
-import { clearTokens } from "@/lib/token-storage";
 import { router } from "expo-router";
 import { StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -8,7 +8,11 @@ export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
 
   const handleLogout = async () => {
-    await clearTokens();
+    try {
+      await logout();
+    } catch (err) {
+      console.warn(err);
+    }
     router.replace("/(auth)/signin");
   };
 
