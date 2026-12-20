@@ -53,7 +53,7 @@ export function AutocompleteField({
   const handleChange = (text: string) => {
     const exact = options.find((o) => o.toLowerCase() === text.toLowerCase());
     setter(exact ?? text);
-    setIsOpen(true);
+    setIsOpen(!exact);
   };
 
   const handleSelect = (option: string) => {
@@ -71,13 +71,11 @@ export function AutocompleteField({
         disabled={disabled}
         error={error}
         onFocus={() => setIsOpen(true)}
+        onPressIn={() => setIsOpen(true)}
         onBlur={() => setIsOpen(false)}
       />
       {isOpen && !disabled && (
-        <View
-          style={[styles.list, Platform.OS === "web" && styles.listFloating]}
-          {...keepFocusOnWeb}
-        >
+        <View style={styles.list} {...keepFocusOnWeb}>
           <ScrollView keyboardShouldPersistTaps="handled" nestedScrollEnabled>
             {matches.map((option, index) => (
               <Pressable
@@ -114,6 +112,10 @@ const styles = StyleSheet.create({
     zIndex: 1,
   },
   list: {
+    position: "absolute",
+    top: "100%",
+    left: 0,
+    right: 0,
     marginTop: 4,
     maxHeight: 176,
     borderWidth: 1,
@@ -121,12 +123,6 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     backgroundColor: "#FFF",
     overflow: "hidden",
-  },
-  listFloating: {
-    position: "absolute",
-    top: "100%",
-    left: 0,
-    right: 0,
   },
   option: {
     padding: 12,

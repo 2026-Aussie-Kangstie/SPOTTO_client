@@ -15,6 +15,7 @@ interface InputFieldProps {
   variant?: "stacked" | "inset";
   onFocus?: () => void;
   onBlur?: () => void;
+  onPressIn?: () => void;
 }
 
 export function InputField({
@@ -29,6 +30,7 @@ export function InputField({
   variant = "stacked",
   onFocus,
   onBlur,
+  onPressIn,
 }: InputFieldProps) {
   const [isFocused, setIsFocused] = useState(false);
 
@@ -60,6 +62,7 @@ export function InputField({
       secureTextEntry={secure}
       onFocus={handleFocus}
       onBlur={handleBlur}
+      onPressIn={onPressIn}
     />
   );
 
