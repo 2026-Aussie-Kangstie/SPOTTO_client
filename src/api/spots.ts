@@ -93,7 +93,11 @@ export function getSpotDetail(spotId: number) {
   return request<SpotDetail>(`/spots/${spotId}`);
 }
 
-export function withDetail(spot: Spot | undefined, detail: SpotDetail): Spot {
+export function withDetail(
+  spot: Spot | undefined,
+  detail: SpotDetail,
+  isMine = false,
+): Spot {
   return {
     ...spot,
     spotId: detail.spotId,
@@ -101,7 +105,7 @@ export function withDetail(spot: Spot | undefined, detail: SpotDetail): Spot {
     lng: detail.place.lng,
     category: detail.category,
     plateNumber: detail.host.plateNumber,
-    isMine: spot?.isMine ?? false,
+    isMine: spot?.isMine ?? isMine,
     placeName: detail.place.name,
     startsAt: detail.startsAt,
     endsAt: detail.endsAt,
@@ -126,6 +130,28 @@ export type SpotRequestResult = {
 export function requestSpot(spotId: number) {
   return request<SpotRequestResult>(`/spots/${spotId}/requests`, {
     method: "POST",
+  });
+}
+
+export type ReceivedRequest = {
+  requestId: number;
+  user: { userId: number; plateNumber: string | null; nickname: string | null };
+  status: string;
+  requestedAt: string;
+};
+
+export function getSpotRequests(spotId: number) {
+  return request<{ requests: ReceivedRequest[] }>(`/spots/${spotId}/requests`);
+}
+
+export function respondToRequest(
+  spotId: number,
+  requestId: number,
+  status: "ACCEPTED" | "REJECTED",
+) {
+  return request<SpotRequestResult>(`/spots/${spotId}/requests/${requestId}`, {
+    method: "PATCH",
+    body: { status },
   });
 }
 

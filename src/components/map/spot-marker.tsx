@@ -3,16 +3,25 @@ import { SpotPin } from "./spot-pin";
 
 type SpotMarkerProps = PinMarkerProps & {
   plateNumber: string;
+  extraCount?: number;
 };
 
-export function SpotMarker({ plateNumber, ...props }: SpotMarkerProps) {
+export function SpotMarker({
+  plateNumber,
+  extraCount = 0,
+  ...props
+}: SpotMarkerProps) {
   return (
     <PinMarker
       {...props}
       anchor={{ x: 0.5, y: 1 }}
-      appearanceKey={plateNumber}
+      appearanceKey={`${plateNumber}-${extraCount}`}
     >
-      <SpotPin plateNumber={plateNumber} selected={props.selected} />
+      <SpotPin
+        plateNumber={plateNumber}
+        selected={props.selected}
+        extraCount={extraCount}
+      />
     </PinMarker>
   );
 }

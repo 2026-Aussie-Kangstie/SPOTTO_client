@@ -15,6 +15,7 @@ import { SheetTouchable as Touchable } from "./sheet-touchable";
 import { SpotCard } from "./spot-card";
 import { SpotForm } from "./spot-form";
 import { SpotRequestButton } from "./spot-request-button";
+import { SpotRequestList } from "./spot-request-list";
 
 export const SHEET_PEEK_HEIGHT = 172;
 export const SHEET_HALF_HEIGHT = 467;
@@ -59,9 +60,14 @@ export function ActivitySheet({
   const visibleSpots = spots.filter(
     (item) =>
       !!item.plateNumber &&
-      (tab === "local" || item.isMine) &&
+      (tab === "local" ||
+        item.isMine ||
+        (!!item.myRequestStatus && item.myRequestStatus !== "REJECTED")) &&
       (category === "All" || CATEGORY_LABELS[item.category] === category),
   );
+
+  const postedSpots = visibleSpots.filter((item) => item.isMine);
+  const requestedSpots = visibleSpots.filter((item) => !item.isMine);
 
   return (
     <BottomSheet
@@ -193,20 +199,65 @@ export function ActivitySheet({
               </ScrollView>
             </View>
 
-            <View style={styles.list}>
-              {visibleSpots.length === 0 && (
-                <Text style={styles.empty}>No pins have been registered.</Text>
-              )}
-              {visibleSpots.map((item) => (
-                <Touchable
-                  key={item.spotId}
-                  accessibilityRole="button"
-                  onPress={() => onSelectSpot?.(item.spotId)}
-                >
-                  <SpotCard spot={item} />
-                </Touchable>
-              ))}
-            </View>
+            {tab === "local" ? (
+              <View style={styles.list}>
+                {visibleSpots.length === 0 && (
+                  <Text style={styles.empty}>No pins have been registered.</Text>
+                )}
+                {visibleSpots.map((item) => (
+                  <Touchable
+                    key={item.spotId}
+                    accessibilityRole="button"
+                    onPress={() => onSelectSpot?.(item.spotId)}
+                  >
+                    <SpotCard spot={item} />
+                  </Touchable>
+                ))}
+              </View>
+            ) : (
+              <View style={styles.sections}>
+                {visibleSpots.length === 0 && (
+                  <Text style={styles.empty}>No pins have been registered.</Text>
+                )}
+                {postedSpots.length > 0 && (
+                  <View style={styles.section}>
+                    <Text style={styles.sectionTitle}>Posted by me</Text>
+                    <View style={styles.list}>
+                      {postedSpots.map((item) => (
+                        <View key={item.spotId} style={styles.postedItem}>
+                          <Touchable
+                            accessibilityRole="button"
+                            onPress={() => onSelectSpot?.(item.spotId)}
+                          >
+                            <SpotCard spot={item} />
+                          </Touchable>
+                          <SpotRequestList
+                            spotId={item.spotId}
+                            onResponded={onRequested}
+                          />
+                        </View>
+                      ))}
+                    </View>
+                  </View>
+                )}
+                {requestedSpots.length > 0 && (
+                  <View style={styles.section}>
+                    <Text style={styles.sectionTitle}>Spotto pin</Text>
+                    <View style={styles.list}>
+                      {requestedSpots.map((item) => (
+                        <Touchable
+                          key={item.spotId}
+                          accessibilityRole="button"
+                          onPress={() => onSelectSpot?.(item.spotId)}
+                        >
+                          <SpotCard spot={item} />
+                        </Touchable>
+                      ))}
+                    </View>
+                  </View>
+                )}
+              </View>
+            )}
           </>
         )}
       </BottomSheetScrollView>
@@ -287,6 +338,20 @@ const styles = StyleSheet.create({
   },
   list: {
     gap: 16,
+  },
+  sections: {
+    gap: 20,
+  },
+  section: {
+    gap: 20,
+  },
+  sectionTitle: {
+    color: "#444",
+    fontFamily: Fonts.semiBold,
+    fontSize: 16,
+  },
+  postedItem: {
+    gap: 12,
   },
   detail: {
     alignItems: "center",
