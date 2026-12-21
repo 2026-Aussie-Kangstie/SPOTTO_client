@@ -7,7 +7,11 @@ type SpotMarkerProps = PinMarkerProps & {
 
 export function SpotMarker({ plateNumber, ...props }: SpotMarkerProps) {
   return (
-    <PinMarker {...props} anchor={{ x: 0.5, y: 1 }}>
+    <PinMarker
+      {...props}
+      anchor={{ x: 0.5, y: 1 }}
+      appearanceKey={plateNumber}
+    >
       <SpotPin plateNumber={plateNumber} selected={props.selected} />
     </PinMarker>
   );

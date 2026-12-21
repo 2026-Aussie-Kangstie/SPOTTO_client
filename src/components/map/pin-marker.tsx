@@ -10,6 +10,7 @@ export type PinMarkerProps = {
 
 type Props = PinMarkerProps & {
   anchor: { x: number; y: number };
+  appearanceKey?: string;
   children: ReactNode;
 };
 
@@ -40,5 +41,10 @@ function PinMarkerView({
 }
 
 export function PinMarker(props: Props) {
-  return <PinMarkerView key={String(props.selected)} {...props} />;
+  return (
+    <PinMarkerView
+      key={`${props.selected}-${props.appearanceKey ?? ""}`}
+      {...props}
+    />
+  );
 }
