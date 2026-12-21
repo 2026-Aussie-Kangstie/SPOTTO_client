@@ -39,24 +39,44 @@ export const CATEGORY_LABELS: Record<Hobby, string> = {
   CRAFT: "Craft",
 };
 
-const INPUT_DATETIME = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})$/;
+export type ClockTime = { hour: number; minute: number };
 
-export function formatInputDateTime(date: Date) {
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+export function roundUpClock(date: Date, step: number): ClockTime {
+  const stepMs = step * 60 * 1000;
+  const rounded = new Date(Math.ceil(date.getTime() / stepMs) * stepMs);
+  return { hour: rounded.getHours(), minute: rounded.getMinutes() };
 }
 
-export function parseInputDateTime(text: string) {
-  const match = INPUT_DATETIME.exec(text.trim());
-  if (!match) return null;
-  const [year, month, day, hour, minute] = match.slice(1).map(Number);
-  const date = new Date(year, month - 1, day, hour, minute);
-  const valid =
-    date.getFullYear() === year &&
-    date.getMonth() === month - 1 &&
-    date.getDate() === day &&
-    date.getHours() === hour &&
-    date.getMinutes() === minute;
-  return valid ? date : null;
+export function formatClock({ hour, minute }: ClockTime) {
+  return `${pad(hour)}:${pad(minute)}`;
+}
+
+function atClock(base: Date, { hour, minute }: ClockTime) {
+  return new Date(
+    base.getFullYear(),
+    base.getMonth(),
+    base.getDate(),
+    hour,
+    minute,
+  );
+}
+
+function nextDay(date: Date) {
+  return new Date(
+    date.getFullYear(),
+    date.getMonth(),
+    date.getDate() + 1,
+    date.getHours(),
+    date.getMinutes(),
+  );
+}
+
+export function resolveSpotTimes(start: ClockTime, end: ClockTime, now: Date) {
+  let startsAt = atClock(now, start);
+  if (startsAt.getTime() <= now.getTime()) startsAt = nextDay(startsAt);
+  let endsAt = atClock(startsAt, end);
+  if (endsAt.getTime() <= startsAt.getTime()) endsAt = nextDay(endsAt);
+  return { startsAt, endsAt };
 }
 
 export function formatSpotTimeRange(startsAt: string, endsAt?: string) {

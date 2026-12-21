@@ -5,19 +5,29 @@ import { PrimaryButton } from "@/components/common/primary-button";
 import { Colors, Fonts } from "@/constants/theme";
 import {
   CATEGORY_LABELS,
-  formatInputDateTime,
-  parseInputDateTime,
+  ClockTime,
+  formatClock,
+  resolveSpotTimes,
+  roundUpClock,
 } from "@/lib/spot-format";
 import { Image } from "expo-image";
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { SheetTextInput, SheetTouchable } from "./sheet-touchable";
+import { TimeWheel } from "./time-wheel";
 
 const CATEGORIES = Object.keys(CATEGORY_LABELS) as Hobby[];
 const MIN_MEMBERS = 2;
 const MAX_MEMBERS = 20;
 const DISABLED_COLOR = "#D9D9D9";
 const HOUR = 60 * 60 * 1000;
+const MINUTE_STEP = 5;
+
+type TimeTarget = "start" | "end";
+
+function toMinutes({ hour, minute }: ClockTime) {
+  return hour * 60 + minute;
+}
 
 type SpotFormProps = {
   place: Place;
@@ -40,32 +50,28 @@ export function SpotForm({ place, onCreated }: SpotFormProps) {
   const [description, setDescription] = useState("");
   const [category, setCategory] = useState<Hobby | null>(null);
   const [maxMembers, setMaxMembers] = useState(MIN_MEMBERS);
-  const [startText, setStartText] = useState(() =>
-    formatInputDateTime(new Date(Date.now() + HOUR)),
+  const [start, setStart] = useState<ClockTime>(() =>
+    roundUpClock(new Date(Date.now() + HOUR), MINUTE_STEP),
   );
-  const [endText, setEndText] = useState(() =>
-    formatInputDateTime(new Date(Date.now() + 2 * HOUR)),
+  const [end, setEnd] = useState<ClockTime>(() =>
+    roundUpClock(new Date(Date.now() + 2 * HOUR), MINUTE_STEP),
   );
+  const [editing, setEditing] = useState<TimeTarget | null>(null);
   const [autoAccept, setAutoAccept] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
+  const changeStart = (next: ClockTime) => {
+    setStart(next);
+    if (toMinutes(end) <= toMinutes(next)) {
+      const shifted = (toMinutes(next) + 60) % (24 * 60);
+      setEnd({ hour: Math.floor(shifted / 60), minute: shifted % 60 });
+    }
+  };
+
   const submit = async () => {
     if (!category) return;
-    const startsAt = parseInputDateTime(startText);
-    const endsAt = parseInputDateTime(endText);
-    if (!startsAt || !endsAt) {
-      setError("Enter the time as YYYY-MM-DD HH:mm.");
-      return;
-    }
-    if (startsAt.getTime() <= Date.now()) {
-      setError("Start time must be in the future.");
-      return;
-    }
-    if (endsAt.getTime() <= startsAt.getTime()) {
-      setError("End time must be after start time.");
-      return;
-    }
+    const { startsAt, endsAt } = resolveSpotTimes(start, end, new Date());
     setSubmitting(true);
     setError("");
     try {
@@ -89,7 +95,7 @@ export function SpotForm({ place, onCreated }: SpotFormProps) {
 
   return (
     <View style={styles.form}>
-      <View style={styles.fields}>
+      <View style={styles.content}>
         <View style={styles.field}>
           <Text style={styles.label}>location</Text>
           <View style={styles.placeText}>
@@ -100,116 +106,132 @@ export function SpotForm({ place, onCreated }: SpotFormProps) {
           </View>
         </View>
 
-        <View style={styles.field}>
-          <Text style={styles.label}>Title</Text>
-          <SheetTextInput
-            style={styles.input}
-            placeholder="Write a memo."
-            placeholderTextColor="#888"
-            maxLength={50}
-            value={title}
-            onChangeText={setTitle}
-          />
-        </View>
+        <View style={styles.fields}>
+          <View style={styles.field}>
+            <Text style={styles.label}>Title</Text>
+            <SheetTextInput
+              style={styles.input}
+              placeholder="Write a memo."
+              placeholderTextColor="#888"
+              maxLength={50}
+              value={title}
+              onChangeText={setTitle}
+            />
+          </View>
 
-        <View style={styles.field}>
-          <Text style={styles.label}>Description</Text>
-          <SheetTextInput
-            style={[styles.input, styles.multiline]}
-            placeholder="Write a Description"
-            placeholderTextColor="#888"
-            multiline
-            maxLength={500}
-            textAlignVertical="top"
-            value={description}
-            onChangeText={setDescription}
-          />
-        </View>
+          <View style={styles.field}>
+            <Text style={styles.label}>Description</Text>
+            <SheetTextInput
+              style={[styles.input, styles.multiline]}
+              placeholder="Write a Description"
+              placeholderTextColor="#888"
+              multiline
+              maxLength={500}
+              textAlignVertical="top"
+              value={description}
+              onChangeText={setDescription}
+            />
+          </View>
 
-        <View style={styles.field}>
-          <Text style={styles.label}>Category</Text>
-          <View style={styles.chips}>
-            {CATEGORIES.map((item) => (
+          <View style={styles.field}>
+            <Text style={styles.label}>Time</Text>
+            <View style={styles.timeRow}>
+              {(["start", "end"] as const).map((target) => (
+                <View key={target} style={styles.timeField}>
+                  <SheetTouchable
+                    accessibilityRole="button"
+                    accessibilityState={{ expanded: editing === target }}
+                    style={[
+                      styles.timeBox,
+                      editing === target && styles.timeBoxActive,
+                    ]}
+                    onPress={() =>
+                      setEditing((current) => (current === target ? null : target))
+                    }
+                  >
+                    <Text style={styles.timeLabel}>
+                      {target === "start" ? "Start" : "Finish"}
+                    </Text>
+                    <Text style={styles.timeText}>
+                      {formatClock(target === "start" ? start : end)}
+                    </Text>
+                  </SheetTouchable>
+                </View>
+              ))}
+            </View>
+            {editing && (
+              <TimeWheel
+                key={editing}
+                {...(editing === "start" ? start : end)}
+                minuteStep={MINUTE_STEP}
+                onChange={(hour, minute) =>
+                  editing === "start"
+                    ? changeStart({ hour, minute })
+                    : setEnd({ hour, minute })
+                }
+              />
+            )}
+          </View>
+
+          <View style={styles.field}>
+            <Text style={styles.label}>Category</Text>
+            <View style={styles.chips}>
+              {CATEGORIES.map((item) => (
+                <SheetTouchable
+                  key={item}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: category === item }}
+                  style={[styles.chip, category === item && styles.chipSelected]}
+                  onPress={() => setCategory(item)}
+                >
+                  <Text style={styles.chipText}>{CATEGORY_LABELS[item]}</Text>
+                </SheetTouchable>
+              ))}
+            </View>
+          </View>
+
+          <View style={[styles.field, styles.seaterField]}>
+            <Text style={styles.label}>Seater</Text>
+            <View style={styles.stepper}>
               <SheetTouchable
-                key={item}
                 accessibilityRole="button"
-                accessibilityState={{ selected: category === item }}
-                style={[styles.chip, category === item && styles.chipSelected]}
-                onPress={() => setCategory(item)}
+                accessibilityLabel="Decrease"
+                disabled={maxMembers <= MIN_MEMBERS}
+                onPress={() => setMaxMembers((n) => Math.max(MIN_MEMBERS, n - 1))}
               >
-                <Text style={styles.chipText}>{CATEGORY_LABELS[item]}</Text>
+                <Image
+                  source={require("@/assets/icon/icon-minus-20.svg")}
+                  tintColor={maxMembers <= MIN_MEMBERS ? DISABLED_COLOR : undefined}
+                  style={styles.stepIcon}
+                />
               </SheetTouchable>
-            ))}
+              <Text style={styles.stepValue}>{maxMembers}</Text>
+              <SheetTouchable
+                accessibilityRole="button"
+                accessibilityLabel="Increase"
+                disabled={maxMembers >= MAX_MEMBERS}
+                onPress={() => setMaxMembers((n) => Math.min(MAX_MEMBERS, n + 1))}
+              >
+                <Image
+                  source={require("@/assets/icon/icon-plus-20.svg")}
+                  tintColor={maxMembers >= MAX_MEMBERS ? DISABLED_COLOR : undefined}
+                  style={styles.stepIcon}
+                />
+              </SheetTouchable>
+            </View>
           </View>
-        </View>
 
-        <View style={styles.field}>
-          <Text style={styles.label}>Start</Text>
-          <SheetTextInput
-            style={styles.input}
-            placeholder="YYYY-MM-DD HH:mm"
-            placeholderTextColor="#888"
-            keyboardType="numbers-and-punctuation"
-            maxLength={16}
-            value={startText}
-            onChangeText={setStartText}
-          />
-        </View>
-
-        <View style={styles.field}>
-          <Text style={styles.label}>End</Text>
-          <SheetTextInput
-            style={styles.input}
-            placeholder="YYYY-MM-DD HH:mm"
-            placeholderTextColor="#888"
-            keyboardType="numbers-and-punctuation"
-            maxLength={16}
-            value={endText}
-            onChangeText={setEndText}
-          />
-        </View>
-
-        <View style={[styles.field, styles.seaterField]}>
-          <Text style={styles.label}>Seater</Text>
-          <View style={styles.stepper}>
+          <View style={styles.row}>
+            <Text style={styles.label}>Auto accept</Text>
             <SheetTouchable
-              accessibilityRole="button"
-              accessibilityLabel="Decrease"
-              disabled={maxMembers <= MIN_MEMBERS}
-              onPress={() => setMaxMembers((n) => Math.max(MIN_MEMBERS, n - 1))}
+              accessibilityRole="switch"
+              accessibilityState={{ checked: autoAccept }}
+              style={[styles.toggle, autoAccept && styles.toggleOn]}
+              onPress={() => setAutoAccept((value) => !value)}
             >
-              <Image
-                source={require("@/assets/icon/icon-minus-20.svg")}
-                tintColor={maxMembers <= MIN_MEMBERS ? DISABLED_COLOR : undefined}
-                style={styles.stepIcon}
-              />
-            </SheetTouchable>
-            <Text style={styles.stepValue}>{maxMembers}</Text>
-            <SheetTouchable
-              accessibilityRole="button"
-              accessibilityLabel="Increase"
-              disabled={maxMembers >= MAX_MEMBERS}
-              onPress={() => setMaxMembers((n) => Math.min(MAX_MEMBERS, n + 1))}
-            >
-              <Image
-                source={require("@/assets/icon/icon-plus-20.svg")}
-                tintColor={maxMembers >= MAX_MEMBERS ? DISABLED_COLOR : undefined}
-                style={styles.stepIcon}
-              />
+              <View style={styles.knob} />
             </SheetTouchable>
           </View>
-        </View>
-
-        <View style={styles.row}>
-          <Text style={styles.label}>Auto accept</Text>
-          <SheetTouchable
-            accessibilityRole="switch"
-            accessibilityState={{ checked: autoAccept }}
-            style={[styles.toggle, autoAccept && styles.toggleOn]}
-            onPress={() => setAutoAccept((value) => !value)}
-          >
-            <View style={styles.knob} />
-          </SheetTouchable>
         </View>
       </View>
 
@@ -229,6 +251,9 @@ const styles = StyleSheet.create({
   form: {
     paddingTop: 14,
     gap: 32,
+  },
+  content: {
+    gap: 20,
   },
   fields: {
     gap: 40,
@@ -267,6 +292,36 @@ const styles = StyleSheet.create({
   },
   multiline: {
     height: 100,
+  },
+  timeRow: {
+    flexDirection: "row",
+    gap: 8,
+  },
+  timeField: {
+    flex: 1,
+  },
+  timeBox: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    padding: 12,
+    borderWidth: 1,
+    borderColor: "#D9D9D9",
+    borderRadius: 12,
+    backgroundColor: "#FFF",
+  },
+  timeBoxActive: {
+    borderColor: Colors.primary[500],
+  },
+  timeLabel: {
+    color: "#888",
+    fontFamily: Fonts.medium,
+    fontSize: 16,
+  },
+  timeText: {
+    color: Colors.primary[500],
+    fontFamily: Fonts.medium,
+    fontSize: 24,
   },
   chips: {
     flexDirection: "row",
@@ -311,7 +366,7 @@ const styles = StyleSheet.create({
   stepValue: {
     color: Colors.primary[500],
     fontFamily: Fonts.medium,
-    fontSize: 32,
+    fontSize: 24,
   },
   row: {
     flexDirection: "row",
