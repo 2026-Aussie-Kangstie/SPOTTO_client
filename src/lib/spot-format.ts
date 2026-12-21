@@ -39,44 +39,23 @@ export const CATEGORY_LABELS: Record<Hobby, string> = {
   CRAFT: "Craft",
 };
 
-export type ClockTime = { hour: number; minute: number };
-
-export function roundUpClock(date: Date, step: number): ClockTime {
-  const stepMs = step * 60 * 1000;
-  const rounded = new Date(Math.ceil(date.getTime() / stepMs) * stepMs);
-  return { hour: rounded.getHours(), minute: rounded.getMinutes() };
+export function formatMinutes(minutes: number) {
+  return `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`;
 }
 
-export function formatClock({ hour, minute }: ClockTime) {
-  return `${pad(hour)}:${pad(minute)}`;
+export function nextStepAfter(now: Date, step: number) {
+  const current = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
+  return (Math.floor(current / step) + 1) * step;
 }
 
-function atClock(base: Date, { hour, minute }: ClockTime) {
+export function todayAt(minutes: number, now: Date) {
   return new Date(
-    base.getFullYear(),
-    base.getMonth(),
-    base.getDate(),
-    hour,
-    minute,
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate(),
+    Math.floor(minutes / 60),
+    minutes % 60,
   );
-}
-
-function nextDay(date: Date) {
-  return new Date(
-    date.getFullYear(),
-    date.getMonth(),
-    date.getDate() + 1,
-    date.getHours(),
-    date.getMinutes(),
-  );
-}
-
-export function resolveSpotTimes(start: ClockTime, end: ClockTime, now: Date) {
-  let startsAt = atClock(now, start);
-  if (startsAt.getTime() <= now.getTime()) startsAt = nextDay(startsAt);
-  let endsAt = atClock(startsAt, end);
-  if (endsAt.getTime() <= startsAt.getTime()) endsAt = nextDay(endsAt);
-  return { startsAt, endsAt };
 }
 
 export function formatSpotTimeRange(startsAt: string, endsAt?: string) {

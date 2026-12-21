@@ -5,10 +5,9 @@ import { PrimaryButton } from "@/components/common/primary-button";
 import { Colors, Fonts } from "@/constants/theme";
 import {
   CATEGORY_LABELS,
-  ClockTime,
-  formatClock,
-  resolveSpotTimes,
-  roundUpClock,
+  formatMinutes,
+  nextStepAfter,
+  todayAt,
 } from "@/lib/spot-format";
 import { Image } from "expo-image";
 import { useState } from "react";
@@ -20,13 +19,16 @@ const CATEGORIES = Object.keys(CATEGORY_LABELS) as Hobby[];
 const MIN_MEMBERS = 2;
 const MAX_MEMBERS = 20;
 const DISABLED_COLOR = "#D9D9D9";
-const HOUR = 60 * 60 * 1000;
 const MINUTE_STEP = 5;
+const DEFAULT_DURATION = 60;
+const FIRST_START = 7 * 60;
+const LAST_END = 21 * 60;
+const LAST_START = LAST_END - MINUTE_STEP;
 
 type TimeTarget = "start" | "end";
 
-function toMinutes({ hour, minute }: ClockTime) {
-  return hour * 60 + minute;
+function earliestStart() {
+  return Math.max(FIRST_START, nextStepAfter(new Date(), MINUTE_STEP));
 }
 
 type SpotFormProps = {
@@ -50,28 +52,45 @@ export function SpotForm({ place, onCreated }: SpotFormProps) {
   const [description, setDescription] = useState("");
   const [category, setCategory] = useState<Hobby | null>(null);
   const [maxMembers, setMaxMembers] = useState(MIN_MEMBERS);
-  const [start, setStart] = useState<ClockTime>(() =>
-    roundUpClock(new Date(Date.now() + HOUR), MINUTE_STEP),
+  const [start, setStart] = useState(() =>
+    Math.min(LAST_START, earliestStart() + DEFAULT_DURATION),
   );
-  const [end, setEnd] = useState<ClockTime>(() =>
-    roundUpClock(new Date(Date.now() + 2 * HOUR), MINUTE_STEP),
+  const [end, setEnd] = useState(() =>
+    Math.min(LAST_END, start + DEFAULT_DURATION),
   );
+  const [endTouched, setEndTouched] = useState(false);
   const [editing, setEditing] = useState<TimeTarget | null>(null);
   const [autoAccept, setAutoAccept] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
-  const changeStart = (next: ClockTime) => {
+  const minStart = earliestStart();
+
+  const changeStart = (next: number) => {
     setStart(next);
-    if (toMinutes(end) <= toMinutes(next)) {
-      const shifted = (toMinutes(next) + 60) % (24 * 60);
-      setEnd({ hour: Math.floor(shifted / 60), minute: shifted % 60 });
+    if (!endTouched || end <= next) {
+      setEnd(Math.min(LAST_END, next + DEFAULT_DURATION));
     }
+  };
+
+  const changeEnd = (next: number) => {
+    setEnd(next);
+    setEndTouched(true);
   };
 
   const submit = async () => {
     if (!category) return;
-    const { startsAt, endsAt } = resolveSpotTimes(start, end, new Date());
+    if (minStart > LAST_START) {
+      setError("Spots can only be created between 07:00 and 21:00.");
+      return;
+    }
+    if (start < minStart) {
+      setError("Start time must be in the future.");
+      return;
+    }
+    const now = new Date();
+    const startsAt = todayAt(start, now);
+    const endsAt = todayAt(end, now);
     setSubmitting(true);
     setError("");
     try {
@@ -159,7 +178,7 @@ export function SpotForm({ place, onCreated }: SpotFormProps) {
                           editing === target && styles.timeTextActive,
                         ]}
                       >
-                        {formatClock(target === "start" ? start : end)}
+                        {formatMinutes(target === "start" ? start : end)}
                       </Text>
                     </SheetTouchable>
                   </View>
@@ -169,13 +188,11 @@ export function SpotForm({ place, onCreated }: SpotFormProps) {
             {editing && (
               <TimeWheel
                 key={editing}
-                {...(editing === "start" ? start : end)}
+                value={editing === "start" ? start : end}
+                min={editing === "start" ? minStart : start + MINUTE_STEP}
+                max={editing === "start" ? LAST_START : LAST_END}
                 minuteStep={MINUTE_STEP}
-                onChange={(hour, minute) =>
-                  editing === "start"
-                    ? changeStart({ hour, minute })
-                    : setEnd({ hour, minute })
-                }
+                onChange={editing === "start" ? changeStart : changeEnd}
               />
             )}
           </View>

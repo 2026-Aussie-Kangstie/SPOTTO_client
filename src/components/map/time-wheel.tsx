@@ -1,6 +1,6 @@
 import { Colors, Fonts } from "@/constants/theme";
 import { Image } from "expo-image";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   NativeScrollEvent,
   NativeSyntheticEvent,
@@ -22,21 +22,60 @@ function pad(value: number) {
 type WheelColumnProps = {
   values: number[];
   value: number;
+  isDisabled: (value: number) => boolean;
+  nearest: (value: number) => number;
   onChange: (value: number) => void;
 };
 
-function WheelColumn({ values, value, onChange }: WheelColumnProps) {
+function WheelColumn({
+  values,
+  value,
+  isDisabled,
+  nearest,
+  onChange,
+}: WheelColumnProps) {
   const ref = useRef<ScrollViewInstance>(null);
   const [index, setIndex] = useState(() => Math.max(0, values.indexOf(value)));
+  const indexRef = useRef(index);
+  const draggingRef = useRef(false);
+
+  useEffect(() => {
+    const target = values.indexOf(value);
+    if (draggingRef.current || target < 0 || target === indexRef.current) {
+      return;
+    }
+    indexRef.current = target;
+    ref.current?.scrollTo({ y: target * ITEM_HEIGHT, animated: true });
+  }, [values, value]);
 
   const indexAt = (y: number) =>
     Math.min(values.length - 1, Math.max(0, Math.round(y / ITEM_HEIGHT)));
 
   const select = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const next = indexAt(event.nativeEvent.contentOffset.y);
-    if (next === index) return;
+    if (next === indexRef.current) return;
+    indexRef.current = next;
     setIndex(next);
     onChange(values[next]);
+  };
+
+  const settle = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    draggingRef.current = false;
+    select(event);
+    const target = values.indexOf(nearest(values[indexRef.current]));
+    if (target >= 0 && target !== indexRef.current) {
+      indexRef.current = target;
+      setIndex(target);
+      onChange(values[target]);
+    }
+    const y = indexRef.current * ITEM_HEIGHT;
+    if (Math.abs(event.nativeEvent.contentOffset.y - y) > 1) {
+      ref.current?.scrollTo({ y, animated: true });
+    }
+  };
+
+  const endDrag = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    if (!event.nativeEvent.velocity?.y) settle(event);
   };
 
   return (
@@ -50,14 +89,27 @@ function WheelColumn({ values, value, onChange }: WheelColumnProps) {
       decelerationRate="fast"
       scrollEventThrottle={16}
       onLayout={() =>
-        ref.current?.scrollTo({ y: index * ITEM_HEIGHT, animated: false })
+        ref.current?.scrollTo({
+          y: indexRef.current * ITEM_HEIGHT,
+          animated: false,
+        })
       }
       onScroll={select}
-      onMomentumScrollEnd={select}
+      onScrollBeginDrag={() => {
+        draggingRef.current = true;
+      }}
+      onScrollEndDrag={endDrag}
+      onMomentumScrollEnd={settle}
     >
       {values.map((item, i) => (
         <View key={item} style={styles.item}>
-          <Text style={[styles.itemText, i === index && styles.itemSelected]}>
+          <Text
+            style={[
+              styles.itemText,
+              i === index && styles.itemSelected,
+              isDisabled(item) && styles.itemDisabled,
+            ]}
+          >
             {pad(item)}
           </Text>
         </View>
@@ -71,17 +123,30 @@ const ROWS = Array.from({ length: VISIBLE_ROWS }, (_, i) => i);
 const CENTER_ROW = (VISIBLE_ROWS - 1) / 2;
 
 type TimeWheelProps = {
-  hour: number;
-  minute: number;
+  value: number;
+  min: number;
+  max: number;
   minuteStep: number;
-  onChange: (hour: number, minute: number) => void;
+  onChange: (value: number) => void;
 };
 
-export function TimeWheel({ hour, minute, minuteStep, onChange }: TimeWheelProps) {
-  const minutes = Array.from(
-    { length: 60 / minuteStep },
-    (_, i) => i * minuteStep,
+export function TimeWheel({
+  value,
+  min,
+  max,
+  minuteStep,
+  onChange,
+}: TimeWheelProps) {
+  const [minutes] = useState(() =>
+    Array.from({ length: 60 / minuteStep }, (_, i) => i * minuteStep),
   );
+  const hour = Math.floor(value / 60);
+  const minute = value % 60;
+
+  const change = (nextHour: number, nextMinute: number) => {
+    const next = nextHour * 60 + nextMinute;
+    onChange(Math.min(max, Math.max(min, next)));
+  };
 
   return (
     <View style={styles.wheel}>
@@ -89,7 +154,11 @@ export function TimeWheel({ hour, minute, minuteStep, onChange }: TimeWheelProps
       <WheelColumn
         values={HOURS}
         value={hour}
-        onChange={(next) => onChange(next, minute)}
+        isDisabled={(item) => item * 60 + 60 - minuteStep < min || item * 60 > max}
+        nearest={(item) =>
+          Math.floor(Math.min(max, Math.max(min, item * 60 + minute)) / 60)
+        }
+        onChange={(next) => change(next, minute)}
       />
       <View style={styles.colons}>
         {ROWS.map((row) => (
@@ -108,7 +177,11 @@ export function TimeWheel({ hour, minute, minuteStep, onChange }: TimeWheelProps
       <WheelColumn
         values={minutes}
         value={minute}
-        onChange={(next) => onChange(hour, next)}
+        isDisabled={(item) => hour * 60 + item < min || hour * 60 + item > max}
+        nearest={(item) =>
+          Math.min(max, Math.max(min, hour * 60 + item)) - hour * 60
+        }
+        onChange={(next) => change(hour, next)}
       />
     </View>
   );
@@ -152,6 +225,9 @@ const styles = StyleSheet.create({
   },
   itemSelected: {
     color: "#444",
+  },
+  itemDisabled: {
+    color: "#D9D9D9",
   },
   colons: {
     pointerEvents: "none",
