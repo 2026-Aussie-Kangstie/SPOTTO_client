@@ -64,7 +64,7 @@ export default function SignupScreen() {
         return;
       }
       await signup(id, email, password);
-      router.replace("/(auth)/signin");
+      router.replace("/(onboarding)/location");
     } catch (err) {
       console.warn(err);
       setError(err instanceof Error ? err.message : "Sign up failed.");

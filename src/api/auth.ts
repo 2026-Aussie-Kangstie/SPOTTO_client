@@ -8,10 +8,6 @@ import {
 } from "@/lib/token-storage";
 import { request } from "./client";
 
-export type SignupResponse = {
-  userId: string | number;
-};
-
 export type LoginResponse = {
   accessToken: string;
   refreshToken: string;
@@ -24,11 +20,29 @@ export type CheckIdResponse = {
   available: boolean;
 };
 
-export function signup(id: string, email: string, password: string) {
-  return request<SignupResponse>("/auth/signup", {
+async function saveSession(data: LoginResponse) {
+  await clearDraft();
+  await saveTokens(data.accessToken, data.refreshToken);
+  await saveHasProfile(data.hasProfile);
+  await saveHasPlate(data.hasPlate);
+  return data;
+}
+
+export async function signup(id: string, email: string, password: string) {
+  const data = await request<Partial<LoginResponse>>("/auth/signup", {
     method: "POST",
     body: { id, email, password },
   });
+  if (data.accessToken && data.refreshToken) {
+    return saveSession({
+      accessToken: data.accessToken,
+      refreshToken: data.refreshToken,
+      userId: data.userId ?? "",
+      hasProfile: data.hasProfile ?? false,
+      hasPlate: data.hasPlate ?? false,
+    });
+  }
+  return login(id, password);
 }
 
 export async function login(id: string, password: string) {
@@ -36,11 +50,7 @@ export async function login(id: string, password: string) {
     method: "POST",
     body: { id, password },
   });
-  await clearDraft();
-  await saveTokens(data.accessToken, data.refreshToken);
-  await saveHasProfile(data.hasProfile);
-  await saveHasPlate(data.hasPlate);
-  return data;
+  return saveSession(data);
 }
 
 export async function googleLogin(idToken: string) {
@@ -48,11 +58,7 @@ export async function googleLogin(idToken: string) {
     method: "POST",
     body: { idToken },
   });
-  await clearDraft();
-  await saveTokens(data.accessToken, data.refreshToken);
-  await saveHasProfile(data.hasProfile);
-  await saveHasPlate(data.hasPlate);
-  return data;
+  return saveSession(data);
 }
 
 export function checkId(id: string) {
