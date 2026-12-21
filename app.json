@@ -32,8 +32,11 @@
         {
           "backgroundColor": "#FFFFFF",
           "image": "./assets/splashIcon/Group.png",
-          "imageWidth": 300
-        } 
+          "imageWidth": 300,
+          "android": {
+            "imageWidth": 180
+          }
+        }
       ],
       "expo-secure-store",
       [
