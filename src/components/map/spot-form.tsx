@@ -133,31 +133,38 @@ export function SpotForm({ place, onCreated }: SpotFormProps) {
             />
           </View>
 
-          <View style={styles.field}>
-            <Text style={styles.label}>Time</Text>
-            <View style={styles.timeRow}>
-              {(["start", "end"] as const).map((target) => (
-                <View key={target} style={styles.timeField}>
-                  <SheetTouchable
-                    accessibilityRole="button"
-                    accessibilityState={{ expanded: editing === target }}
-                    style={[
-                      styles.timeBox,
-                      editing === target && styles.timeBoxActive,
-                    ]}
-                    onPress={() =>
-                      setEditing((current) => (current === target ? null : target))
-                    }
-                  >
-                    <Text style={styles.timeLabel}>
-                      {target === "start" ? "Start" : "Finish"}
-                    </Text>
-                    <Text style={styles.timeText}>
-                      {formatClock(target === "start" ? start : end)}
-                    </Text>
-                  </SheetTouchable>
-                </View>
-              ))}
+          <View style={styles.timeSection}>
+            <View style={styles.field}>
+              <Text style={styles.label}>Time</Text>
+              <View style={styles.timeRow}>
+                {(["start", "end"] as const).map((target) => (
+                  <View key={target} style={styles.timeField}>
+                    <SheetTouchable
+                      accessibilityRole="button"
+                      accessibilityState={{ expanded: editing === target }}
+                      style={[
+                        styles.timeBox,
+                        editing === target && styles.timeBoxActive,
+                      ]}
+                      onPress={() =>
+                        setEditing((current) => (current === target ? null : target))
+                      }
+                    >
+                      <Text style={styles.timeLabel}>
+                        {target === "start" ? "Start" : "Finish"}
+                      </Text>
+                      <Text
+                        style={[
+                          styles.timeText,
+                          editing === target && styles.timeTextActive,
+                        ]}
+                      >
+                        {formatClock(target === "start" ? start : end)}
+                      </Text>
+                    </SheetTouchable>
+                  </View>
+                ))}
+              </View>
             </View>
             {editing && (
               <TimeWheel
@@ -312,6 +319,7 @@ const styles = StyleSheet.create({
   },
   timeBoxActive: {
     borderColor: Colors.primary[500],
+    backgroundColor: Colors.primary[300],
   },
   timeLabel: {
     color: "#888",
@@ -322,6 +330,12 @@ const styles = StyleSheet.create({
     color: Colors.primary[500],
     fontFamily: Fonts.medium,
     fontSize: 24,
+  },
+  timeTextActive: {
+    color: "#444",
+  },
+  timeSection: {
+    gap: 16,
   },
   chips: {
     flexDirection: "row",

@@ -1,4 +1,5 @@
 import { Colors, Fonts } from "@/constants/theme";
+import { Image } from "expo-image";
 import { useRef, useState } from "react";
 import {
   NativeScrollEvent,
@@ -10,7 +11,7 @@ import {
 } from "react-native";
 import { ScrollView } from "react-native-gesture-handler";
 
-const ITEM_HEIGHT = 40;
+const ITEM_HEIGHT = 37;
 const VISIBLE_ROWS = 5;
 const PADDING = ((VISIBLE_ROWS - 1) / 2) * ITEM_HEIGHT;
 
@@ -66,6 +67,8 @@ function WheelColumn({ values, value, onChange }: WheelColumnProps) {
 }
 
 const HOURS = Array.from({ length: 24 }, (_, i) => i);
+const ROWS = Array.from({ length: VISIBLE_ROWS }, (_, i) => i);
+const CENTER_ROW = (VISIBLE_ROWS - 1) / 2;
 
 type TimeWheelProps = {
   hour: number;
@@ -88,7 +91,20 @@ export function TimeWheel({ hour, minute, minuteStep, onChange }: TimeWheelProps
         value={hour}
         onChange={(next) => onChange(next, minute)}
       />
-      <Text style={styles.colon}>:</Text>
+      <View style={styles.colons}>
+        {ROWS.map((row) => (
+          <View key={row} style={styles.item}>
+            <Image
+              source={
+                row === CENTER_ROW
+                  ? require("@/assets/icon/icon-colon-dark.svg")
+                  : require("@/assets/icon/icon-colon-gray.svg")
+              }
+              style={styles.colon}
+            />
+          </View>
+        ))}
+      </View>
       <WheelColumn
         values={minutes}
         value={minute}
@@ -102,26 +118,23 @@ const styles = StyleSheet.create({
   wheel: {
     height: ITEM_HEIGHT * VISIBLE_ROWS,
     flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 16,
     borderWidth: 1,
     borderColor: "#D9D9D9",
-    borderRadius: 12,
+    borderRadius: 24,
+    backgroundColor: "#FFF",
     overflow: "hidden",
   },
   band: {
     pointerEvents: "none",
     position: "absolute",
-    left: 12,
-    right: 12,
+    left: 0,
+    right: 0,
     top: PADDING,
     height: ITEM_HEIGHT,
-    borderRadius: 8,
-    backgroundColor: Colors.primary[100],
+    backgroundColor: Colors.primary[300],
   },
   column: {
-    width: 64,
+    flex: 1,
     height: ITEM_HEIGHT * VISIBLE_ROWS,
   },
   columnContent: {
@@ -133,16 +146,18 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   itemText: {
-    color: "#BBB",
+    color: "#999",
     fontFamily: Fonts.medium,
-    fontSize: 22,
+    fontSize: 24,
   },
   itemSelected: {
     color: "#444",
   },
+  colons: {
+    pointerEvents: "none",
+  },
   colon: {
-    color: "#444",
-    fontFamily: Fonts.medium,
-    fontSize: 22,
+    width: 3.30469,
+    height: 12.5742,
   },
 });
