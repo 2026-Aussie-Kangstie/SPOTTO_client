@@ -43,7 +43,9 @@ export default function PlateScreen() {
       });
   }, []);
 
-  const handlesubmit = () => {};
+  const handlesubmit = () => {
+    router.replace("/map");
+  };
 
   const handleBack = () => {
     if (router.canGoBack()) router.back();
@@ -95,7 +97,7 @@ export default function PlateScreen() {
 
       <View style={styles.wrapText}>
         <Text style={styles.title}>Welcome</Text>
-        <Text style={styles.note}>Please enter your email and password.</Text>
+        <Text style={styles.note}>Everything&apos;s ready. Let&apos;s start Spotto!</Text>
       </View>
 
       <PrimaryButton

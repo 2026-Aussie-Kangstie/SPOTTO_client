@@ -32,8 +32,8 @@
         {
           "backgroundColor": "#FFFFFF",
           "image": "./assets/splashIcon/Group.png",
-          "imageWidth": 200
-        }
+          "imageWidth": 300
+        } 
       ],
       "expo-secure-store",
       [

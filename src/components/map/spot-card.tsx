@@ -1,0 +1,64 @@
+import type { Spot } from "@/api/spots";
+import { Fonts } from "@/constants/theme";
+import {
+  CATEGORY_LABELS,
+  formatSpotDate,
+  formatSpotTime,
+} from "@/lib/spot-format";
+import { StyleSheet, Text, View } from "react-native";
+import { PlateBadge } from "./plate-badge";
+
+export function SpotCard({ spot }: { spot: Spot }) {
+  return (
+    <View style={styles.card}>
+      <PlateBadge plateNumber={spot.plateNumber ?? ""} style={styles.plateArea} />
+      <View style={styles.info}>
+        <Text style={styles.title}>{CATEGORY_LABELS[spot.category]}</Text>
+        {spot.memberCount !== undefined && spot.maxMembers !== undefined && (
+          <Text style={styles.detail}>
+            {spot.memberCount}/{spot.maxMembers} people
+          </Text>
+        )}
+      </View>
+      {!!spot.startsAt && (
+        <View style={styles.schedule}>
+          <Text style={styles.detail}>{formatSpotDate(spot.startsAt)}</Text>
+          <Text style={styles.detail}>{formatSpotTime(spot.startsAt)}</Text>
+          {!!spot.placeName && (
+            <Text style={styles.detail}>{spot.placeName}</Text>
+          )}
+        </View>
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 16,
+  },
+  plateArea: {
+    height: 70,
+    justifyContent: "center",
+  },
+  info: {
+    flex: 1,
+    gap: 4,
+  },
+  title: {
+    color: "#444",
+    fontFamily: Fonts.semiBold,
+    fontSize: 16,
+  },
+  schedule: {
+    alignItems: "flex-end",
+    gap: 4,
+  },
+  detail: {
+    color: "#444",
+    fontFamily: Fonts.regular,
+    fontSize: 14,
+  },
+});

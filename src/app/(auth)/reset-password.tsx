@@ -4,7 +4,14 @@ import { Colors, Fonts } from "@/constants/theme";
 import { Image } from "expo-image";
 import { router } from "expo-router";
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import {
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function ResetPasswordScreen() {
@@ -21,11 +28,13 @@ export default function ResetPasswordScreen() {
   };
 
   return (
-    <View
+    <KeyboardAvoidingView
       style={[
         styles.screen,
         { paddingTop: insets.top, paddingBottom: insets.bottom + 24 },
       ]}
+      behavior={Platform.OS === "ios" ? "position" : undefined}
+      contentContainerStyle={styles.keyboardContent}
     >
       <View style={styles.header}>
         <Pressable
@@ -57,7 +66,7 @@ export default function ResetPasswordScreen() {
         </View>
       </View>
       <PrimaryButton label="Next" disabled={!isFilled} />
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -65,6 +74,10 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: "#FFFFFF",
+    gap: 24,
+  },
+  keyboardContent: {
+    flex: 1,
     gap: 24,
   },
   arrow: {

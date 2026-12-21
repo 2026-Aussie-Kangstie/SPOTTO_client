@@ -53,7 +53,7 @@ export function AutocompleteField({
   const handleChange = (text: string) => {
     const exact = options.find((o) => o.toLowerCase() === text.toLowerCase());
     setter(exact ?? text);
-    setIsOpen(true);
+    setIsOpen(!exact);
   };
 
   const handleSelect = (option: string) => {
@@ -71,6 +71,7 @@ export function AutocompleteField({
         disabled={disabled}
         error={error}
         onFocus={() => setIsOpen(true)}
+        onPressIn={() => setIsOpen(true)}
         onBlur={() => setIsOpen(false)}
       />
       {isOpen && !disabled && (

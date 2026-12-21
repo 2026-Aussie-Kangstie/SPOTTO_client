@@ -16,7 +16,14 @@ import {
 } from "@/lib/token-storage";
 import { Href, router, Stack, usePathname } from "expo-router";
 import { useEffect, useState } from "react";
-import { Image, Pressable, StyleSheet, Text, View } from "react-native";
+import {
+  Image,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -126,11 +133,22 @@ export default function SetProfileScreen() {
         setHobby,
       }}
     >
-      <View style={styles.screen}>
+      <ScrollView
+        style={styles.screen}
+        contentContainerStyle={styles.keyboardContent}
+        automaticallyAdjustKeyboardInsets
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
         <View style={styles.content}>
           <View style={styles.wrapTop}>
             <View>
-              <View style={[styles.topBanner, { paddingTop: insets.top + 12 }]}>
+              <View
+                style={[
+                  styles.topBanner,
+                  { height: 220 + insets.top, paddingTop: insets.top + 12 },
+                ]}
+              >
                 <Pressable
                   style={styles.btnBack}
                   hitSlop={12}
@@ -159,20 +177,20 @@ export default function SetProfileScreen() {
                 screenOptions={{
                   headerShown: false,
                   contentStyle: { backgroundColor: "#FFFFFF" },
-                  animation: "fade",
+                  animation: "none",
                 }}
               />
             </View>
           </View>
           {!!error && <Text style={styles.error}>{error}</Text>}
           <PrimaryButton
-            label="Next"
+            label={current.step===3 ? "Apply for a license plate":"Next"}
             disabled={!current.isFilled || isSubmitting}
             onPress={handleNext}
             style={styles.btnNext}
           />
         </View>
-      </View>
+      </ScrollView>
     </OnboardingContext.Provider>
   );
 }
@@ -182,6 +200,9 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "#FFFFFF",
     paddingBottom: 24,
+  },
+  keyboardContent: {
+    flexGrow: 1,
   },
   content: {
     flex: 1,

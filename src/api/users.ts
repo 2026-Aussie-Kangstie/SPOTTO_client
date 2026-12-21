@@ -2,7 +2,6 @@ import { request } from "./client";
 
 export type Hobby =
   | "SPORT"
-  | "PHOTO"
   | "FOOD"
   | "SHOPPING"
   | "CULTURE"

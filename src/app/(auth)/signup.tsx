@@ -73,13 +73,20 @@ export default function SignupScreen() {
 
   return (
     <ScrollView
+      automaticallyAdjustKeyboardInsets
+      keyboardShouldPersistTaps="handled"
       style={styles.screen}
       contentContainerStyle={{ paddingBottom: insets.bottom }}
     >
       <View style={styles.wrap}>
         <View style={styles.wrapTop}>
-          <View style={[styles.topBanner, { height: 195 }]}>
-            <Pressable onPress={() => router.back()}>
+          <View
+            style={[
+              styles.topBanner,
+              { height: 195 + insets.top, paddingTop: insets.top + 12 },
+            ]}
+          >
+            <Pressable hitSlop={12} onPress={() => router.back()}>
               <Image source={require("@/assets/images/arrow.png")}></Image>
             </Pressable>
           </View>
