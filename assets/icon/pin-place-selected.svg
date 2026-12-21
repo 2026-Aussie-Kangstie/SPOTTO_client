@@ -1,0 +1,21 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="66" height="65.769" viewBox="0 0 66 65.769" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="pin" filter="url(#filter0_d_0_368)">
+<rect x="6" y="6" width="46" height="38" rx="8" fill="#FFDC7C" shape-rendering="crispEdges"/>
+<path id="Polygon 1" d="M26.7676 50.7854C27.5375 52.0969 29.4625 52.0969 30.2324 50.7854L36.729 39.7199C37.499 38.4084 36.5365 36.769 34.9966 36.769H22.0034C20.4635 36.769 19.501 38.4084 20.271 39.7199L26.7676 50.7854Z" fill="#FFDC7C"/>
+<g id="icon_plus_30*30">
+<path id="Union" d="M29.2119 13C30.1995 13.0003 31 13.8331 31 14.8604V23.0801H39.1396C40.167 23.0801 41 23.8814 41 24.8691V25.292C40.9999 26.2797 40.167 27.0801 39.1396 27.0801H31V35.1396C31 36.1669 30.1995 36.9997 29.2119 37H28.7881C27.8005 36.9997 27 36.1669 27 35.1396V27.0801H18.8604C17.833 27.0801 17.0001 26.2797 17 25.292V24.8691C17 23.8814 17.833 23.0801 18.8604 23.0801H27V14.8604C27 13.8331 27.8005 13.0003 28.7881 13H29.2119Z" fill="black"/>
+</g>
+</g>
+<defs>
+<filter id="filter0_d_0_368" x="0" y="0" width="66" height="65.769" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dx="4" dy="4"/>
+<feGaussianBlur stdDeviation="5"/>
+<feComposite in2="hardAlpha" operator="out"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.05 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_368"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_0_368" result="shape"/>
+</filter>
+</defs>
+</svg>
