@@ -17,8 +17,9 @@ import { SpotForm } from "./spot-form";
 import { SpotRequestButton } from "./spot-request-button";
 
 export const SHEET_PEEK_HEIGHT = 172;
+export const SHEET_HALF_HEIGHT = 467;
 
-const SNAP_POINTS = [SHEET_PEEK_HEIGHT, 467, "90%"];
+const SNAP_POINTS = [SHEET_PEEK_HEIGHT, SHEET_HALF_HEIGHT, "90%"];
 
 const TABS = [
   { key: "local", label: "local", title: "Local" },
@@ -198,7 +199,13 @@ export function ActivitySheet({
                 <Text style={styles.empty}>No pins have been registered.</Text>
               )}
               {visibleSpots.map((item) => (
-                <SpotCard key={item.spotId} spot={item} />
+                <Touchable
+                  key={item.spotId}
+                  accessibilityRole="button"
+                  onPress={() => onSelectSpot?.(item.spotId)}
+                >
+                  <SpotCard spot={item} />
+                </Touchable>
               ))}
             </View>
           </>

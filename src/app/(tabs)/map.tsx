@@ -10,6 +10,7 @@ import {
 } from "@/api/spots";
 import {
   ActivitySheet,
+  SHEET_HALF_HEIGHT,
   SHEET_PEEK_HEIGHT,
 } from "@/components/map/activity-sheet";
 import { PlaceMarker } from "@/components/map/place-marker";
@@ -18,7 +19,7 @@ import BottomSheet from "@gorhom/bottom-sheet";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
-import MapView from "react-native-maps";
+import MapView, { Region } from "react-native-maps";
 
 const REFRESH_INTERVAL = 15000;
 
@@ -41,6 +42,9 @@ const MELBOURNE = {
 
 export default function MapScreen() {
   const sheetRef = useRef<BottomSheet>(null);
+  const mapRef = useRef<MapView>(null);
+  const regionRef = useRef<Region>(MELBOURNE);
+  const mapHeightRef = useRef(0);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [selectedPlaceId, setSelectedPlaceId] = useState<number | null>(null);
   const [spots, setSpots] = useState<Spot[]>([]);
@@ -100,7 +104,23 @@ export default function MapScreen() {
     return () => clearInterval(timer);
   }, [selectedId, loadDetail, handleError]);
 
+  const focusOn = (latitude: number, longitude: number) => {
+    const region = regionRef.current;
+    const height = mapHeightRef.current;
+    const offset = height
+      ? (region.latitudeDelta * (SHEET_HALF_HEIGHT - SHEET_PEEK_HEIGHT)) /
+        2 /
+        height
+      : 0;
+    mapRef.current?.animateToRegion(
+      { ...region, latitude: latitude - offset, longitude },
+      400,
+    );
+  };
+
   const selectSpot = (spotId: number) => {
+    const spot = spots.find((item) => item.spotId === spotId);
+    if (spot) focusOn(spot.lat, spot.lng);
     setSelectedId(spotId);
     setSelectedPlaceId(null);
     setRegistering(false);
@@ -129,12 +149,19 @@ export default function MapScreen() {
   return (
     <View style={styles.screen}>
       <MapView
+        ref={mapRef}
         mapType="standard"
         pitchEnabled={false}
         showsBuildings={false}
         toolbarEnabled={false}
         style={styles.map}
         initialRegion={MELBOURNE}
+        onLayout={(event) => {
+          mapHeightRef.current = event.nativeEvent.layout.height;
+        }}
+        onRegionChangeComplete={(region) => {
+          regionRef.current = region;
+        }}
         mapPadding={{ top: 0, right: 0, bottom: SHEET_PEEK_HEIGHT, left: 0 }}
         onPress={(event) => {
           if (event.nativeEvent.action === "marker-press") return;
