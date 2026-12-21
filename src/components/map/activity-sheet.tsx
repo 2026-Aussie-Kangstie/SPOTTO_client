@@ -1,12 +1,14 @@
 import { Colors, Fonts } from "@/constants/theme";
 import BottomSheet, {
   BottomSheetScrollView,
-  TouchableOpacity,
+  TouchableOpacity as SheetTouchable,
 } from "@gorhom/bottom-sheet";
 import { Image } from "expo-image";
 import { Ref, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { ScrollView } from "react-native-gesture-handler";
+
+const Touchable = Platform.OS === "web" ? Pressable : SheetTouchable;
 
 export const SHEET_PEEK_HEIGHT = 172;
 
@@ -120,7 +122,7 @@ export function ActivitySheet({ ref }: { ref?: Ref<BottomSheet> }) {
       >
         <View style={styles.toggle}>
           {TABS.map((item) => (
-            <TouchableOpacity
+            <Touchable
               key={item.key}
               accessibilityRole="button"
               accessibilityState={{ selected: tab === item.key }}
@@ -131,7 +133,7 @@ export function ActivitySheet({ ref }: { ref?: Ref<BottomSheet> }) {
               onPress={() => setTab(item.key)}
             >
               <Text style={styles.toggleText}>{item.label}</Text>
-            </TouchableOpacity>
+            </Touchable>
           ))}
         </View>
 
@@ -146,7 +148,7 @@ export function ActivitySheet({ ref }: { ref?: Ref<BottomSheet> }) {
             contentContainerStyle={styles.filterList}
           >
             {CATEGORIES.map((item) => (
-              <TouchableOpacity
+              <Touchable
                 key={item}
                 accessibilityRole="button"
                 accessibilityState={{ selected: category === item }}
@@ -157,7 +159,7 @@ export function ActivitySheet({ ref }: { ref?: Ref<BottomSheet> }) {
                 onPress={() => setCategory(item)}
               >
                 <Text style={styles.toggleText}>{item}</Text>
-              </TouchableOpacity>
+              </Touchable>
             ))}
           </ScrollView>
         </View>
