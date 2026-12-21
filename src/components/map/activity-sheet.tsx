@@ -2,6 +2,7 @@ import type { Spot } from "@/api/spots";
 import type { Hobby } from "@/api/users";
 import { PrimaryButton } from "@/components/common/primary-button";
 import { Colors, Fonts } from "@/constants/theme";
+import { formatSpotDate, formatSpotTime } from "@/lib/spot-format";
 import BottomSheet, {
   BottomSheetScrollView,
   TouchableOpacity as SheetTouchable,
@@ -15,7 +16,7 @@ const Touchable = Platform.OS === "web" ? Pressable : SheetTouchable;
 
 export const SHEET_PEEK_HEIGHT = 172;
 
-const SNAP_POINTS = [SHEET_PEEK_HEIGHT, 300, 467];
+const SNAP_POINTS = [SHEET_PEEK_HEIGHT, 467];
 
 const TABS = [
   { key: "local", label: "local", title: "Local" },
@@ -72,12 +73,52 @@ export function ActivitySheet({
         {selectedSpot ? (
           <View style={styles.detail}>
             <PlateBadge plateNumber={selectedSpot.plateNumber ?? ""} />
-            <Text style={styles.detailTitle}>
-              {CATEGORY_LABELS[selectedSpot.category]}
-            </Text>
-            {!selectedSpot.isMine && (
-              <PrimaryButton label="Spotto!!" style={styles.detailButton} />
-            )}
+            <View style={styles.detailInfo}>
+              <Text style={styles.detailTitle}>
+                {CATEGORY_LABELS[selectedSpot.category]}
+              </Text>
+              {selectedSpot.memberCount !== undefined &&
+                selectedSpot.maxMembers !== undefined && (
+                  <Text style={styles.members}>
+                    <Text style={styles.membersCount}>
+                      {selectedSpot.memberCount}/{selectedSpot.maxMembers}
+                    </Text>{" "}
+                    people
+                  </Text>
+                )}
+              {selectedSpot.startsAt && (
+                <View style={styles.schedule}>
+                  <Text style={styles.scheduleText}>
+                    {formatSpotDate(selectedSpot.startsAt)}
+                  </Text>
+                  <Text style={styles.scheduleText}>
+                    {formatSpotTime(selectedSpot.startsAt)}
+                  </Text>
+                </View>
+              )}
+              {!!selectedSpot.placeName && (
+                <Text style={styles.scheduleText}>
+                  {selectedSpot.placeName}
+                </Text>
+              )}
+              {!!selectedSpot.description && (
+                <Text style={styles.description}>
+                  {selectedSpot.description}
+                </Text>
+              )}
+            </View>
+            {!selectedSpot.isMine &&
+              selectedSpot.myRequestStatus !== "ACCEPTED" && (
+                <PrimaryButton
+                  label={
+                    selectedSpot.myRequestStatus
+                      ? "Awaiting acceptance"
+                      : "Spotto!!"
+                  }
+                  disabled={!!selectedSpot.myRequestStatus}
+                  style={styles.detailButton}
+                />
+              )}
           </View>
         ) : (
           <>
@@ -136,9 +177,30 @@ export function ActivitySheet({
                     plateNumber={item.plateNumber ?? ""}
                     style={styles.plateArea}
                   />
-                  <Text style={styles.cardTitle}>
-                    {CATEGORY_LABELS[item.category]}
-                  </Text>
+                  <View style={styles.cardInfo}>
+                    <Text style={styles.cardTitle}>
+                      {CATEGORY_LABELS[item.category]}
+                    </Text>
+                    {item.memberCount !== undefined &&
+                      item.maxMembers !== undefined && (
+                        <Text style={styles.detail14}>
+                          {item.memberCount}/{item.maxMembers} people
+                        </Text>
+                      )}
+                  </View>
+                  {!!item.startsAt && (
+                    <View style={styles.cardSchedule}>
+                      <Text style={styles.detail14}>
+                        {formatSpotDate(item.startsAt)}
+                      </Text>
+                      <Text style={styles.detail14}>
+                        {formatSpotTime(item.startsAt)}
+                      </Text>
+                      {!!item.placeName && (
+                        <Text style={styles.detail14}>{item.placeName}</Text>
+                      )}
+                    </View>
+                  )}
                 </View>
               ))}
             </View>
@@ -237,10 +299,51 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.semiBold,
     fontSize: 16,
   },
+  cardInfo: {
+    flex: 1,
+    gap: 4,
+  },
+  cardSchedule: {
+    alignItems: "flex-end",
+    gap: 4,
+  },
+  detail14: {
+    color: "#444",
+    fontFamily: Fonts.regular,
+    fontSize: 14,
+  },
   detail: {
     alignItems: "center",
     gap: 16,
     paddingTop: 8,
+  },
+  detailInfo: {
+    alignItems: "center",
+    gap: 4,
+  },
+  members: {
+    color: "#444",
+    fontFamily: Fonts.regular,
+    fontSize: 16,
+  },
+  membersCount: {
+    fontFamily: Fonts.bold,
+  },
+  schedule: {
+    alignItems: "center",
+    gap: 4,
+  },
+  scheduleText: {
+    color: "#999",
+    fontFamily: Fonts.regular,
+    fontSize: 16,
+  },
+  description: {
+    marginTop: 12,
+    color: "#444",
+    fontFamily: Fonts.regular,
+    fontSize: 14,
+    textAlign: "center",
   },
   detailTitle: {
     color: "#444",
