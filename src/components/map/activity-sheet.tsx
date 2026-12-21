@@ -26,7 +26,7 @@ const TABS = [
   { key: "mypin", label: "Mypin", title: "Mypin" },
 ] as const;
 
-const CATEGORIES = ["All", "Sport", "Food", "Shopping", "Culture"] as const;
+const CATEGORIES = ["All", ...Object.values(CATEGORY_LABELS)];
 
 type ActivitySheetProps = {
   ref?: Ref<BottomSheet>;
@@ -54,8 +54,7 @@ export function ActivitySheet({
   onRequested,
 }: ActivitySheetProps) {
   const [tab, setTab] = useState<(typeof TABS)[number]["key"]>("local");
-  const [category, setCategory] =
-    useState<(typeof CATEGORIES)[number]>("All");
+  const [category, setCategory] = useState("All");
 
   const visibleSpots = spots.filter(
     (item) =>
