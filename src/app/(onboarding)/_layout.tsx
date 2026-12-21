@@ -184,7 +184,7 @@ export default function SetProfileScreen() {
           </View>
           {!!error && <Text style={styles.error}>{error}</Text>}
           <PrimaryButton
-            label="Next"
+            label={current.step===3 ? "Apply for a license plate":"Next"}
             disabled={!current.isFilled || isSubmitting}
             onPress={handleNext}
             style={styles.btnNext}
