@@ -1,41 +1,14 @@
-import { useEffect, useState } from "react";
-import { Marker } from "react-native-maps";
+import { PinMarker, PinMarkerProps } from "./pin-marker";
 import { SpotPin } from "./spot-pin";
 
-type SpotMarkerProps = {
-  latitude: number;
-  longitude: number;
+type SpotMarkerProps = PinMarkerProps & {
   plateNumber: string;
-  selected: boolean;
-  onPress: () => void;
 };
 
-function SpotMarkerView({
-  latitude,
-  longitude,
-  plateNumber,
-  selected,
-  onPress,
-}: SpotMarkerProps) {
-  const [tracking, setTracking] = useState(true);
-
-  useEffect(() => {
-    const timer = setTimeout(() => setTracking(false), 1000);
-    return () => clearTimeout(timer);
-  }, []);
-
+export function SpotMarker({ plateNumber, ...props }: SpotMarkerProps) {
   return (
-    <Marker
-      coordinate={{ latitude, longitude }}
-      anchor={{ x: 0.5, y: 1 }}
-      tracksViewChanges={tracking}
-      onPress={onPress}
-    >
-      <SpotPin plateNumber={plateNumber} selected={selected} />
-    </Marker>
+    <PinMarker {...props} anchor={{ x: 0.5, y: 1 }}>
+      <SpotPin plateNumber={plateNumber} selected={props.selected} />
+    </PinMarker>
   );
-}
-
-export function SpotMarker(props: SpotMarkerProps) {
-  return <SpotMarkerView key={String(props.selected)} {...props} />;
 }
