@@ -1,22 +1,24 @@
-import type { Spot } from "@/api/spots";
-import type { Hobby } from "@/api/users";
+import type { Place, Spot } from "@/api/spots";
 import { PrimaryButton } from "@/components/common/primary-button";
 import { Colors, Fonts } from "@/constants/theme";
-import { formatSpotDate, formatSpotTime } from "@/lib/spot-format";
-import BottomSheet, {
-  BottomSheetScrollView,
-  TouchableOpacity as SheetTouchable,
-} from "@gorhom/bottom-sheet";
+import {
+  CATEGORY_LABELS,
+  formatSpotDate,
+  formatSpotTime,
+} from "@/lib/spot-format";
+import BottomSheet, { BottomSheetScrollView } from "@gorhom/bottom-sheet";
 import { Ref, useState } from "react";
-import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { ScrollView } from "react-native-gesture-handler";
+import { PlacePanel } from "./place-panel";
 import { PlateBadge } from "./plate-badge";
-
-const Touchable = Platform.OS === "web" ? Pressable : SheetTouchable;
+import { SheetTouchable as Touchable } from "./sheet-touchable";
+import { SpotCard } from "./spot-card";
+import { SpotForm } from "./spot-form";
 
 export const SHEET_PEEK_HEIGHT = 172;
 
-const SNAP_POINTS = [SHEET_PEEK_HEIGHT, 467];
+const SNAP_POINTS = [SHEET_PEEK_HEIGHT, 467, "90%"];
 
 const TABS = [
   { key: "local", label: "local", title: "Local" },
@@ -25,26 +27,28 @@ const TABS = [
 
 const CATEGORIES = ["All", "Sport", "Food", "Shopping", "Culture"] as const;
 
-const CATEGORY_LABELS: Record<Hobby, string> = {
-  SPORT: "Sport",
-  FOOD: "Food",
-  SHOPPING: "Shopping",
-  CULTURE: "Culture",
-  ENTERTAINMENT: "Entertainment",
-  TRAVEL: "Travel",
-  CRAFT: "Craft",
-};
-
 type ActivitySheetProps = {
   ref?: Ref<BottomSheet>;
   spots?: Spot[];
   selectedSpot?: Spot | null;
+  selectedPlace?: Place | null;
+  placeSpots?: Spot[];
+  registering?: boolean;
+  onRegister?: () => void;
+  onCreated?: (spotId: number) => void;
+  onSelectSpot?: (spotId: number) => void;
 };
 
 export function ActivitySheet({
   ref,
   spots = [],
   selectedSpot = null,
+  selectedPlace = null,
+  placeSpots = [],
+  registering = false,
+  onRegister,
+  onCreated,
+  onSelectSpot,
 }: ActivitySheetProps) {
   const [tab, setTab] = useState<(typeof TABS)[number]["key"]>("local");
   const [category, setCategory] =
@@ -63,14 +67,31 @@ export function ActivitySheet({
       index={0}
       snapPoints={SNAP_POINTS}
       enableDynamicSizing={false}
+      keyboardBehavior="interactive"
+      keyboardBlurBehavior="restore"
+      android_keyboardInputMode="adjustResize"
       backgroundStyle={styles.background}
       handleIndicatorStyle={styles.grabber}
     >
       <BottomSheetScrollView
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
       >
-        {selectedSpot ? (
+        {selectedPlace && registering ? (
+          <SpotForm
+            key={selectedPlace.placeId}
+            place={selectedPlace}
+            onCreated={onCreated}
+          />
+        ) : selectedPlace ? (
+          <PlacePanel
+            place={selectedPlace}
+            spots={placeSpots}
+            onAdd={onRegister}
+            onSelectSpot={onSelectSpot}
+          />
+        ) : selectedSpot ? (
           <View style={styles.detail}>
             <PlateBadge plateNumber={selectedSpot.plateNumber ?? ""} />
             <View style={styles.detailInfo}>
@@ -172,36 +193,7 @@ export function ActivitySheet({
                 <Text style={styles.empty}>No pins have been registered.</Text>
               )}
               {visibleSpots.map((item) => (
-                <View key={item.spotId} style={styles.card}>
-                  <PlateBadge
-                    plateNumber={item.plateNumber ?? ""}
-                    style={styles.plateArea}
-                  />
-                  <View style={styles.cardInfo}>
-                    <Text style={styles.cardTitle}>
-                      {CATEGORY_LABELS[item.category]}
-                    </Text>
-                    {item.memberCount !== undefined &&
-                      item.maxMembers !== undefined && (
-                        <Text style={styles.detail14}>
-                          {item.memberCount}/{item.maxMembers} people
-                        </Text>
-                      )}
-                  </View>
-                  {!!item.startsAt && (
-                    <View style={styles.cardSchedule}>
-                      <Text style={styles.detail14}>
-                        {formatSpotDate(item.startsAt)}
-                      </Text>
-                      <Text style={styles.detail14}>
-                        {formatSpotTime(item.startsAt)}
-                      </Text>
-                      {!!item.placeName && (
-                        <Text style={styles.detail14}>{item.placeName}</Text>
-                      )}
-                    </View>
-                  )}
-                </View>
+                <SpotCard key={item.spotId} spot={item} />
               ))}
             </View>
           </>
@@ -284,33 +276,6 @@ const styles = StyleSheet.create({
   },
   list: {
     gap: 16,
-  },
-  card: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 16,
-  },
-  plateArea: {
-    height: 70,
-    justifyContent: "center",
-  },
-  cardTitle: {
-    color: "#444",
-    fontFamily: Fonts.semiBold,
-    fontSize: 16,
-  },
-  cardInfo: {
-    flex: 1,
-    gap: 4,
-  },
-  cardSchedule: {
-    alignItems: "flex-end",
-    gap: 4,
-  },
-  detail14: {
-    color: "#444",
-    fontFamily: Fonts.regular,
-    fontSize: 14,
   },
   detail: {
     alignItems: "center",

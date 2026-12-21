@@ -8,7 +8,7 @@ import { PlaceMarker } from "@/components/map/place-marker";
 import { SpotMarker } from "@/components/map/spot-marker";
 import BottomSheet from "@gorhom/bottom-sheet";
 import { router } from "expo-router";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import MapView from "react-native-maps";
 
@@ -25,24 +25,40 @@ export default function MapScreen() {
   const [selectedPlaceId, setSelectedPlaceId] = useState<number | null>(null);
   const [spots, setSpots] = useState<Spot[]>([]);
   const [places, setPlaces] = useState<Place[]>([]);
+  const [registering, setRegistering] = useState(false);
+
+  const handleError = useCallback((error: unknown) => {
+    if (error instanceof ApiError && error.status === 401) {
+      router.replace("/(auth)/signin");
+      return;
+    }
+    console.warn(error);
+  }, []);
+
+  const loadSpots = useCallback(
+    () =>
+      getSpots({ lat: MELBOURNE.latitude, lng: MELBOURNE.longitude }).then(
+        (response) => setSpots(response.spots),
+      ),
+    [],
+  );
 
   useEffect(() => {
     Promise.all([
-      getSpots({ lat: MELBOURNE.latitude, lng: MELBOURNE.longitude }),
-      getPlaces(),
-    ])
-      .then(([spotsResponse, placesResponse]) => {
-        setSpots(spotsResponse.spots);
-        setPlaces(placesResponse.places);
-      })
-      .catch((error) => {
-        if (error instanceof ApiError && error.status === 401) {
-          router.replace("/(auth)/signin");
-          return;
-        }
-        console.warn(error);
-      });
-  }, []);
+      loadSpots(),
+      getPlaces().then((response) => setPlaces(response.places)),
+    ]).catch(handleError);
+  }, [loadSpots, handleError]);
+
+  const selectSpot = (spotId: number) => {
+    setSelectedId(spotId);
+    setSelectedPlaceId(null);
+    setRegistering(false);
+    sheetRef.current?.snapToIndex(1);
+  };
+
+  const selectedPlace =
+    places.find((place) => place.placeId === selectedPlaceId) ?? null;
 
   return (
     <View style={styles.screen}>
@@ -58,6 +74,7 @@ export default function MapScreen() {
           if (event.nativeEvent.action === "marker-press") return;
           setSelectedId(null);
           setSelectedPlaceId(null);
+          setRegistering(false);
           sheetRef.current?.snapToIndex(0);
         }}
       >
@@ -77,6 +94,8 @@ export default function MapScreen() {
               onPress={() => {
                 setSelectedPlaceId(place.placeId);
                 setSelectedId(null);
+                setRegistering(false);
+                sheetRef.current?.snapToIndex(1);
               }}
             />
           ))}
@@ -88,11 +107,7 @@ export default function MapScreen() {
               longitude={spot.lng}
               plateNumber={spot.plateNumber}
               selected={selectedId === spot.spotId}
-              onPress={() => {
-                setSelectedId(spot.spotId);
-                setSelectedPlaceId(null);
-                sheetRef.current?.snapToIndex(1);
-              }}
+              onPress={() => selectSpot(spot.spotId)}
             />
           ) : null,
         )}
@@ -101,6 +116,28 @@ export default function MapScreen() {
         ref={sheetRef}
         spots={spots}
         selectedSpot={spots.find((spot) => spot.spotId === selectedId) ?? null}
+        selectedPlace={selectedPlace}
+        placeSpots={
+          selectedPlace
+            ? spots.filter(
+                (spot) =>
+                  !!spot.plateNumber &&
+                  spot.lat === selectedPlace.lat &&
+                  spot.lng === selectedPlace.lng,
+              )
+            : []
+        }
+        registering={registering}
+        onRegister={() => {
+          setRegistering(true);
+          sheetRef.current?.snapToIndex(2);
+        }}
+        onCreated={(spotId) => {
+          loadSpots()
+            .then(() => selectSpot(spotId))
+            .catch(handleError);
+        }}
+        onSelectSpot={selectSpot}
       />
     </View>
   );
