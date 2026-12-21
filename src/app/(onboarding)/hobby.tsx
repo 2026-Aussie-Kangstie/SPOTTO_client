@@ -14,7 +14,7 @@ export default function HobbyScreen() {
     >
       <View style={styles.wrapText}>
         <Text style={styles.title}>Hobby</Text>
-        <Text style={styles.note}>What's your Hobby</Text>
+        <Text style={styles.note}>What&apos;s your Hobby</Text>
       </View>
       <View style={styles.options}>
         {Object.entries(HOBBIES).map(([name, example]) => (

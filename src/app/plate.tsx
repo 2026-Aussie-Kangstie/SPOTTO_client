@@ -97,7 +97,7 @@ export default function PlateScreen() {
 
       <View style={styles.wrapText}>
         <Text style={styles.title}>Welcome</Text>
-        <Text style={styles.note}>Everything's ready. Let's start Spotto!</Text>
+        <Text style={styles.note}>Everything&apos;s ready. Let&apos;s start Spotto!</Text>
       </View>
 
       <PrimaryButton
