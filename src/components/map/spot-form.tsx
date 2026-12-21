@@ -12,6 +12,7 @@ import { SheetTextInput, SheetTouchable } from "./sheet-touchable";
 const CATEGORIES = Object.keys(CATEGORY_LABELS) as Hobby[];
 const MIN_MEMBERS = 2;
 const MAX_MEMBERS = 20;
+const DISABLED_COLOR = "#D9D9D9";
 const HOUR = 60 * 60 * 1000;
 
 type SpotFormProps = {
@@ -124,6 +125,7 @@ export function SpotForm({ place, onCreated }: SpotFormProps) {
             >
               <Image
                 source={require("@/assets/icon/icon-minus-20.svg")}
+                tintColor={maxMembers <= MIN_MEMBERS ? DISABLED_COLOR : undefined}
                 style={styles.stepIcon}
               />
             </SheetTouchable>
@@ -136,6 +138,7 @@ export function SpotForm({ place, onCreated }: SpotFormProps) {
             >
               <Image
                 source={require("@/assets/icon/icon-plus-20.svg")}
+                tintColor={maxMembers >= MAX_MEMBERS ? DISABLED_COLOR : undefined}
                 style={styles.stepIcon}
               />
             </SheetTouchable>
