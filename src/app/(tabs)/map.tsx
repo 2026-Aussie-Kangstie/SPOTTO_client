@@ -71,7 +71,10 @@ export default function MapScreen() {
     () =>
       getSpots({ lat: MELBOURNE.latitude, lng: MELBOURNE.longitude }).then(
         (response) => {
-          setSpots((previous) => keepIfSame(previous, response.spots));
+          const visible = response.spots.filter(
+            (spot) => spot.myRequestStatus !== "REJECTED",
+          );
+          setSpots((previous) => keepIfSame(previous, visible));
           const mine = response.spots
             .filter((spot) => spot.isMine)
             .map((spot) => spot.spotId);
@@ -153,10 +156,12 @@ export default function MapScreen() {
     places.find((place) => place.placeId === selectedPlaceId) ?? null;
 
   const listedSpot = spots.find((spot) => spot.spotId === selectedId);
-  const selectedSpot =
+  const shownSpot =
     detail && detail.spotId === selectedId
       ? withDetail(listedSpot, detail, mineIds.includes(detail.spotId))
       : (listedSpot ?? null);
+  const selectedSpot =
+    shownSpot?.myRequestStatus === "REJECTED" ? null : shownSpot;
 
   const placeSpotsOf = (place: Place) =>
     spots.filter((spot) => isSpotAt(spot, place));
