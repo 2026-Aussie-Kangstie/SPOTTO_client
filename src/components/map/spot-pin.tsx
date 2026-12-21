@@ -8,7 +8,7 @@ type SpotPinProps = {
 };
 
 export function SpotPin({ plateNumber, selected = false }: SpotPinProps) {
-  const color = selected ? Colors.primary[200] : "#FFFFFF";
+  const color = selected ? Colors.primary[200] : "#ffffff";
 
   return (
     <View style={styles.pin}>
