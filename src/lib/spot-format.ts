@@ -1,3 +1,5 @@
+import type { Hobby } from "@/api/users";
+
 const MONTHS = [
   "JAN",
   "FEB",
@@ -26,3 +28,13 @@ export function formatSpotTime(startsAt: string) {
   const date = new Date(startsAt);
   return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
+
+export const CATEGORY_LABELS: Record<Hobby, string> = {
+  SPORT: "Sport",
+  FOOD: "Food",
+  SHOPPING: "Shopping",
+  CULTURE: "Culture",
+  ENTERTAINMENT: "Entertainment",
+  TRAVEL: "Travel",
+  CRAFT: "Craft",
+};
