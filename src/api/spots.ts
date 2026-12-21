@@ -93,7 +93,11 @@ export function getSpotDetail(spotId: number) {
   return request<SpotDetail>(`/spots/${spotId}`);
 }
 
-export function withDetail(spot: Spot | undefined, detail: SpotDetail): Spot {
+export function withDetail(
+  spot: Spot | undefined,
+  detail: SpotDetail,
+  isMine = false,
+): Spot {
   return {
     ...spot,
     spotId: detail.spotId,
@@ -101,7 +105,7 @@ export function withDetail(spot: Spot | undefined, detail: SpotDetail): Spot {
     lng: detail.place.lng,
     category: detail.category,
     plateNumber: detail.host.plateNumber,
-    isMine: spot?.isMine ?? false,
+    isMine: spot?.isMine ?? isMine,
     placeName: detail.place.name,
     startsAt: detail.startsAt,
     endsAt: detail.endsAt,

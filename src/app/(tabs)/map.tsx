@@ -46,6 +46,7 @@ export default function MapScreen() {
   const regionRef = useRef<Region>(MELBOURNE);
   const mapHeightRef = useRef(0);
   const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [mineIds, setMineIds] = useState<number[]>([]);
   const [selectedPlaceId, setSelectedPlaceId] = useState<number | null>(null);
   const [spots, setSpots] = useState<Spot[]>([]);
   const [places, setPlaces] = useState<Place[]>([]);
@@ -63,8 +64,16 @@ export default function MapScreen() {
   const loadSpots = useCallback(
     () =>
       getSpots({ lat: MELBOURNE.latitude, lng: MELBOURNE.longitude }).then(
-        (response) =>
-          setSpots((previous) => keepIfSame(previous, response.spots)),
+        (response) => {
+          setSpots((previous) => keepIfSame(previous, response.spots));
+          const mine = response.spots
+            .filter((spot) => spot.isMine)
+            .map((spot) => spot.spotId);
+          setMineIds((previous) => {
+            const added = mine.filter((id) => !previous.includes(id));
+            return added.length ? [...previous, ...added] : previous;
+          });
+        },
       ),
     [],
   );
@@ -140,7 +149,7 @@ export default function MapScreen() {
   const listedSpot = spots.find((spot) => spot.spotId === selectedId);
   const selectedSpot =
     detail && detail.spotId === selectedId
-      ? withDetail(listedSpot, detail)
+      ? withDetail(listedSpot, detail, mineIds.includes(detail.spotId))
       : (listedSpot ?? null);
 
   const placeSpotsOf = (place: Place) =>
