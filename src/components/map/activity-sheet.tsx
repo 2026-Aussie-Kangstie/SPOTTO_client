@@ -1,5 +1,6 @@
 import type { Spot } from "@/api/spots";
 import type { Hobby } from "@/api/users";
+import { PrimaryButton } from "@/components/common/primary-button";
 import { Colors, Fonts } from "@/constants/theme";
 import BottomSheet, {
   BottomSheetScrollView,
@@ -14,7 +15,7 @@ const Touchable = Platform.OS === "web" ? Pressable : SheetTouchable;
 
 export const SHEET_PEEK_HEIGHT = 172;
 
-const SNAP_POINTS = [SHEET_PEEK_HEIGHT, 467];
+const SNAP_POINTS = [SHEET_PEEK_HEIGHT, 300, 467];
 
 const TABS = [
   { key: "local", label: "local", title: "Local" },
@@ -36,9 +37,14 @@ const CATEGORY_LABELS: Record<Hobby, string> = {
 type ActivitySheetProps = {
   ref?: Ref<BottomSheet>;
   spots?: Spot[];
+  selectedSpot?: Spot | null;
 };
 
-export function ActivitySheet({ ref, spots = [] }: ActivitySheetProps) {
+export function ActivitySheet({
+  ref,
+  spots = [],
+  selectedSpot = null,
+}: ActivitySheetProps) {
   const [tab, setTab] = useState<(typeof TABS)[number]["key"]>("local");
   const [category, setCategory] =
     useState<(typeof CATEGORIES)[number]>("All");
@@ -63,67 +69,81 @@ export function ActivitySheet({ ref, spots = [] }: ActivitySheetProps) {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.toggle}>
-          {TABS.map((item) => (
-            <View key={item.key} style={styles.toggleItem}>
-              <Touchable
-                accessibilityRole="button"
-                accessibilityState={{ selected: tab === item.key }}
-                style={[
-                  styles.toggleButton,
-                  tab === item.key && styles.toggleSelected,
-                ]}
-                onPress={() => setTab(item.key)}
-              >
-                <Text style={styles.toggleText}>{item.label}</Text>
-              </Touchable>
+        {selectedSpot ? (
+          <View style={styles.detail}>
+            <PlateBadge plateNumber={selectedSpot.plateNumber ?? ""} />
+            <Text style={styles.detailTitle}>
+              {CATEGORY_LABELS[selectedSpot.category]}
+            </Text>
+            {!selectedSpot.isMine && (
+              <PrimaryButton label="Spotto!!" style={styles.detailButton} />
+            )}
+          </View>
+        ) : (
+          <>
+            <View style={styles.toggle}>
+              {TABS.map((item) => (
+                <View key={item.key} style={styles.toggleItem}>
+                  <Touchable
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: tab === item.key }}
+                    style={[
+                      styles.toggleButton,
+                      tab === item.key && styles.toggleSelected,
+                    ]}
+                    onPress={() => setTab(item.key)}
+                  >
+                    <Text style={styles.toggleText}>{item.label}</Text>
+                  </Touchable>
+                </View>
+              ))}
             </View>
-          ))}
-        </View>
 
-        <View style={styles.filterArea}>
-          <Text style={styles.title}>
-            {TABS.find((item) => item.key === tab)?.title}
-          </Text>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            style={styles.filterScroll}
-            contentContainerStyle={styles.filterList}
-          >
-            {CATEGORIES.map((item) => (
-              <Touchable
-                key={item}
-                accessibilityRole="button"
-                accessibilityState={{ selected: category === item }}
-                style={[
-                  styles.filter,
-                  category === item && styles.filterSelected,
-                ]}
-                onPress={() => setCategory(item)}
-              >
-                <Text style={styles.toggleText}>{item}</Text>
-              </Touchable>
-            ))}
-          </ScrollView>
-        </View>
-
-        <View style={styles.list}>
-          {visibleSpots.length === 0 && (
-            <Text style={styles.empty}>No spots nearby.</Text>
-          )}
-          {visibleSpots.map((item) => (
-            <View key={item.spotId} style={styles.card}>
-              <PlateBadge
-                plateNumber={item.plateNumber ?? ""}
-                style={styles.plateArea}
-              />
-              <Text style={styles.cardTitle}>
-                {CATEGORY_LABELS[item.category]}
+            <View style={styles.filterArea}>
+              <Text style={styles.title}>
+                {TABS.find((item) => item.key === tab)?.title}
               </Text>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                style={styles.filterScroll}
+                contentContainerStyle={styles.filterList}
+              >
+                {CATEGORIES.map((item) => (
+                  <Touchable
+                    key={item}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: category === item }}
+                    style={[
+                      styles.filter,
+                      category === item && styles.filterSelected,
+                    ]}
+                    onPress={() => setCategory(item)}
+                  >
+                    <Text style={styles.toggleText}>{item}</Text>
+                  </Touchable>
+                ))}
+              </ScrollView>
             </View>
-          ))}
-        </View>
+
+            <View style={styles.list}>
+              {visibleSpots.length === 0 && (
+                <Text style={styles.empty}>No pins have been registered.</Text>
+              )}
+              {visibleSpots.map((item) => (
+                <View key={item.spotId} style={styles.card}>
+                  <PlateBadge
+                    plateNumber={item.plateNumber ?? ""}
+                    style={styles.plateArea}
+                  />
+                  <Text style={styles.cardTitle}>
+                    {CATEGORY_LABELS[item.category]}
+                  </Text>
+                </View>
+              ))}
+            </View>
+          </>
+        )}
       </BottomSheetScrollView>
     </BottomSheet>
   );
@@ -217,9 +237,23 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.semiBold,
     fontSize: 16,
   },
+  detail: {
+    alignItems: "center",
+    gap: 16,
+    paddingTop: 8,
+  },
+  detailTitle: {
+    color: "#444",
+    fontFamily: Fonts.semiBold,
+    fontSize: 24,
+  },
+  detailButton: {
+    marginTop: 8,
+  },
   empty: {
     color: "#444",
     fontFamily: Fonts.regular,
     fontSize: 14,
+    textAlign: "center",
   },
 });
