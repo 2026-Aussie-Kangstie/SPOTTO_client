@@ -63,7 +63,9 @@ export function ActivitySheet({
       (tab === "local" ||
         item.isMine ||
         (!!item.myRequestStatus && item.myRequestStatus !== "REJECTED")) &&
-      (category === "All" || CATEGORY_LABELS[item.category] === category),
+      (tab === "mypin" ||
+        category === "All" ||
+        CATEGORY_LABELS[item.category] === category),
   );
 
   const postedSpots = visibleSpots.filter((item) => item.isMine);
@@ -101,7 +103,9 @@ export function ActivitySheet({
           />
         ) : selectedSpot ? (
           <View style={styles.detail}>
-            <PlateBadge plateNumber={selectedSpot.plateNumber ?? ""} />
+            <View style={styles.plateBox}>
+              <PlateBadge plateNumber={selectedSpot.plateNumber ?? ""} />
+            </View>
             <View style={styles.detailInfo}>
               {!!selectedSpot.host?.nickname && (
                 <Text style={styles.hostName}>
@@ -123,7 +127,7 @@ export function ActivitySheet({
               {selectedSpot.startsAt && (
                 <View style={styles.schedule}>
                   <Text style={styles.scheduleText}>
-                    {formatSpotDate(selectedSpot.startsAt)}
+                    {formatSpotDate(selectedSpot.startsAt).toUpperCase()}
                   </Text>
                   <Text style={styles.scheduleText}>
                     {formatSpotTimeRange(
@@ -176,27 +180,29 @@ export function ActivitySheet({
               <Text style={styles.title}>
                 {TABS.find((item) => item.key === tab)?.title}
               </Text>
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                style={styles.filterScroll}
-                contentContainerStyle={styles.filterList}
-              >
-                {CATEGORIES.map((item) => (
-                  <Touchable
-                    key={item}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: category === item }}
-                    style={[
-                      styles.filter,
-                      category === item && styles.filterSelected,
-                    ]}
-                    onPress={() => setCategory(item)}
-                  >
-                    <Text style={styles.toggleText}>{item}</Text>
-                  </Touchable>
-                ))}
-              </ScrollView>
+              {tab === "local" && (
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  style={styles.filterScroll}
+                  contentContainerStyle={styles.filterList}
+                >
+                  {CATEGORIES.map((item) => (
+                    <Touchable
+                      key={item}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: category === item }}
+                      style={[
+                        styles.filter,
+                        category === item && styles.filterSelected,
+                      ]}
+                      onPress={() => setCategory(item)}
+                    >
+                      <Text style={styles.toggleText}>{item}</Text>
+                    </Touchable>
+                  ))}
+                </ScrollView>
+              )}
             </View>
 
             {tab === "local" ? (
@@ -352,6 +358,13 @@ const styles = StyleSheet.create({
   },
   postedItem: {
     gap: 12,
+  },
+  plateBox: {
+    paddingHorizontal: 8,
+    paddingBottom: 8,
+    borderWidth: 1,
+    borderColor: "#D9D9D9",
+    borderRadius: 4,
   },
   detail: {
     alignItems: "center",
