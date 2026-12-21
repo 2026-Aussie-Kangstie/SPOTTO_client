@@ -163,6 +163,9 @@ export default function MapScreen() {
             .catch(handleError);
         }}
         onSelectSpot={selectSpot}
+        onRequested={() => {
+          loadSpots().catch(handleError);
+        }}
       />
     </View>
   );

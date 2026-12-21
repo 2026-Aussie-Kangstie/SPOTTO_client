@@ -1,5 +1,4 @@
 import type { Place, Spot } from "@/api/spots";
-import { PrimaryButton } from "@/components/common/primary-button";
 import { Colors, Fonts } from "@/constants/theme";
 import {
   CATEGORY_LABELS,
@@ -15,6 +14,7 @@ import { PlateBadge } from "./plate-badge";
 import { SheetTouchable as Touchable } from "./sheet-touchable";
 import { SpotCard } from "./spot-card";
 import { SpotForm } from "./spot-form";
+import { SpotRequestButton } from "./spot-request-button";
 
 export const SHEET_PEEK_HEIGHT = 172;
 
@@ -37,6 +37,7 @@ type ActivitySheetProps = {
   onRegister?: () => void;
   onCreated?: (spotId: number) => void;
   onSelectSpot?: (spotId: number) => void;
+  onRequested?: () => void;
 };
 
 export function ActivitySheet({
@@ -49,6 +50,7 @@ export function ActivitySheet({
   onRegister,
   onCreated,
   onSelectSpot,
+  onRequested,
 }: ActivitySheetProps) {
   const [tab, setTab] = useState<(typeof TABS)[number]["key"]>("local");
   const [category, setCategory] =
@@ -131,18 +133,13 @@ export function ActivitySheet({
                 </Text>
               )}
             </View>
-            {!selectedSpot.isMine &&
-              selectedSpot.myRequestStatus !== "ACCEPTED" && (
-                <PrimaryButton
-                  label={
-                    selectedSpot.myRequestStatus
-                      ? "Awaiting acceptance"
-                      : "Spotto!!"
-                  }
-                  disabled={!!selectedSpot.myRequestStatus}
-                  style={styles.detailButton}
-                />
-              )}
+            {!selectedSpot.isMine && (
+              <SpotRequestButton
+                key={selectedSpot.spotId}
+                spot={selectedSpot}
+                onRequested={onRequested}
+              />
+            )}
           </View>
         ) : (
           <>
@@ -317,9 +314,6 @@ const styles = StyleSheet.create({
     color: "#444",
     fontFamily: Fonts.semiBold,
     fontSize: 24,
-  },
-  detailButton: {
-    marginTop: 8,
   },
   empty: {
     color: "#444",

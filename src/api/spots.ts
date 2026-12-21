@@ -63,6 +63,18 @@ export function createSpot(body: CreateSpotRequest) {
   return request<{ spotId: number }>("/spots", { method: "POST", body });
 }
 
+export type SpotRequestResult = {
+  requestId: number;
+  status: string;
+  roomId: number | null;
+};
+
+export function requestSpot(spotId: number) {
+  return request<SpotRequestResult>(`/spots/${spotId}/requests`, {
+    method: "POST",
+  });
+}
+
 export function getPlaces() {
   return searchPlaces(" ");
 }
