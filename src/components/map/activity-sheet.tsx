@@ -122,18 +122,19 @@ export function ActivitySheet({ ref }: { ref?: Ref<BottomSheet> }) {
       >
         <View style={styles.toggle}>
           {TABS.map((item) => (
-            <Touchable
-              key={item.key}
-              accessibilityRole="button"
-              accessibilityState={{ selected: tab === item.key }}
-              style={[
-                styles.toggleButton,
-                tab === item.key && styles.toggleSelected,
-              ]}
-              onPress={() => setTab(item.key)}
-            >
-              <Text style={styles.toggleText}>{item.label}</Text>
-            </Touchable>
+            <View key={item.key} style={styles.toggleItem}>
+              <Touchable
+                accessibilityRole="button"
+                accessibilityState={{ selected: tab === item.key }}
+                style={[
+                  styles.toggleButton,
+                  tab === item.key && styles.toggleSelected,
+                ]}
+                onPress={() => setTab(item.key)}
+              >
+                <Text style={styles.toggleText}>{item.label}</Text>
+              </Touchable>
+            </View>
           ))}
         </View>
 
@@ -231,8 +232,10 @@ const styles = StyleSheet.create({
     borderRadius: 100,
     backgroundColor: Colors.primary[100],
   },
-  toggleButton: {
+  toggleItem: {
     flex: 1,
+  },
+  toggleButton: {
     height: 36,
     alignItems: "center",
     justifyContent: "center",
