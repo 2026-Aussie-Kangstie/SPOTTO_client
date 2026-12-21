@@ -4,7 +4,7 @@ import { Colors, Fonts } from "@/constants/theme";
 import {
   CATEGORY_LABELS,
   formatSpotDate,
-  formatSpotTime,
+  formatSpotTimeRange,
 } from "@/lib/spot-format";
 import BottomSheet, { BottomSheetScrollView } from "@gorhom/bottom-sheet";
 import { Ref, useState } from "react";
@@ -96,7 +96,7 @@ export function ActivitySheet({
             <PlateBadge plateNumber={selectedSpot.plateNumber ?? ""} />
             <View style={styles.detailInfo}>
               <Text style={styles.detailTitle}>
-                {CATEGORY_LABELS[selectedSpot.category]}
+                {selectedSpot.title || CATEGORY_LABELS[selectedSpot.category]}
               </Text>
               {selectedSpot.memberCount !== undefined &&
                 selectedSpot.maxMembers !== undefined && (
@@ -113,7 +113,10 @@ export function ActivitySheet({
                     {formatSpotDate(selectedSpot.startsAt)}
                   </Text>
                   <Text style={styles.scheduleText}>
-                    {formatSpotTime(selectedSpot.startsAt)}
+                    {formatSpotTimeRange(
+                      selectedSpot.startsAt,
+                      selectedSpot.endsAt,
+                    )}
                   </Text>
                 </View>
               )}
