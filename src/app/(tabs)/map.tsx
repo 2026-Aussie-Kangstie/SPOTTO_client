@@ -1,5 +1,13 @@
 import { ApiError } from "@/api/client";
-import { getPlaces, getSpots, Place, Spot } from "@/api/spots";
+import {
+  getPlaces,
+  getSpotDetail,
+  getSpots,
+  Place,
+  Spot,
+  SpotDetail,
+  withDetail,
+} from "@/api/spots";
 import {
   ActivitySheet,
   SHEET_PEEK_HEIGHT,
@@ -8,7 +16,7 @@ import { PlaceMarker } from "@/components/map/place-marker";
 import { SpotMarker } from "@/components/map/spot-marker";
 import BottomSheet from "@gorhom/bottom-sheet";
 import { router, useFocusEffect } from "expo-router";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import MapView from "react-native-maps";
 
@@ -38,6 +46,7 @@ export default function MapScreen() {
   const [spots, setSpots] = useState<Spot[]>([]);
   const [places, setPlaces] = useState<Place[]>([]);
   const [registering, setRegistering] = useState(false);
+  const [detail, setDetail] = useState<SpotDetail | null>(null);
 
   const handleError = useCallback((error: unknown) => {
     if (error instanceof ApiError && error.status === 401) {
@@ -75,6 +84,22 @@ export default function MapScreen() {
     }, [refresh]),
   );
 
+  const loadDetail = useCallback(
+    (spotId: number) =>
+      getSpotDetail(spotId).then((response) =>
+        setDetail((previous) => keepIfSame(previous, response)),
+      ),
+    [],
+  );
+
+  useEffect(() => {
+    if (selectedId === null) return;
+    const load = () => loadDetail(selectedId).catch(handleError);
+    load();
+    const timer = setInterval(load, REFRESH_INTERVAL);
+    return () => clearInterval(timer);
+  }, [selectedId, loadDetail, handleError]);
+
   const selectSpot = (spotId: number) => {
     setSelectedId(spotId);
     setSelectedPlaceId(null);
@@ -91,6 +116,12 @@ export default function MapScreen() {
 
   const selectedPlace =
     places.find((place) => place.placeId === selectedPlaceId) ?? null;
+
+  const listedSpot = spots.find((spot) => spot.spotId === selectedId);
+  const selectedSpot =
+    detail && detail.spotId === selectedId
+      ? withDetail(listedSpot, detail)
+      : (listedSpot ?? null);
 
   const placeSpotsOf = (place: Place) =>
     spots.filter((spot) => isSpotAt(spot, place));
@@ -149,7 +180,7 @@ export default function MapScreen() {
       <ActivitySheet
         ref={sheetRef}
         spots={spots}
-        selectedSpot={spots.find((spot) => spot.spotId === selectedId) ?? null}
+        selectedSpot={selectedSpot}
         selectedPlace={selectedPlace}
         placeSpots={selectedPlace ? placeSpotsOf(selectedPlace) : []}
         registering={registering}
@@ -165,6 +196,7 @@ export default function MapScreen() {
         onSelectSpot={selectSpot}
         onRequested={() => {
           loadSpots().catch(handleError);
+          if (selectedId !== null) loadDetail(selectedId).catch(handleError);
         }}
       />
     </View>

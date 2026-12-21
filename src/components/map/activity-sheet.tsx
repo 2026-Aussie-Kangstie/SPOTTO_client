@@ -97,6 +97,11 @@ export function ActivitySheet({
           <View style={styles.detail}>
             <PlateBadge plateNumber={selectedSpot.plateNumber ?? ""} />
             <View style={styles.detailInfo}>
+              {!!selectedSpot.host?.nickname && (
+                <Text style={styles.hostName}>
+                  {selectedSpot.host.nickname}
+                </Text>
+              )}
               <Text style={styles.detailTitle}>
                 {selectedSpot.title || CATEGORY_LABELS[selectedSpot.category]}
               </Text>
@@ -309,6 +314,11 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.regular,
     fontSize: 14,
     textAlign: "center",
+  },
+  hostName: {
+    color: "#666",
+    fontFamily: Fonts.regular,
+    fontSize: 16,
   },
   detailTitle: {
     color: "#444",
