@@ -8,6 +8,13 @@ export type Spot = {
   category: Hobby;
   plateNumber: string | null;
   isMine: boolean;
+  placeName?: string;
+  startsAt?: string;
+  memberCount?: number;
+  maxMembers?: number;
+  description?: string | null;
+  autoAccept?: boolean;
+  myRequestStatus?: string | null;
 };
 
 export type Place = {
