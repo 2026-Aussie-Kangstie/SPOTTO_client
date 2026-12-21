@@ -3,7 +3,11 @@ import { createSpot, Place } from "@/api/spots";
 import type { Hobby } from "@/api/users";
 import { PrimaryButton } from "@/components/common/primary-button";
 import { Colors, Fonts } from "@/constants/theme";
-import { CATEGORY_LABELS } from "@/lib/spot-format";
+import {
+  CATEGORY_LABELS,
+  formatInputDateTime,
+  parseInputDateTime,
+} from "@/lib/spot-format";
 import { Image } from "expo-image";
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
@@ -36,19 +40,41 @@ export function SpotForm({ place, onCreated }: SpotFormProps) {
   const [description, setDescription] = useState("");
   const [category, setCategory] = useState<Hobby | null>(null);
   const [maxMembers, setMaxMembers] = useState(MIN_MEMBERS);
+  const [startText, setStartText] = useState(() =>
+    formatInputDateTime(new Date(Date.now() + HOUR)),
+  );
+  const [endText, setEndText] = useState(() =>
+    formatInputDateTime(new Date(Date.now() + 2 * HOUR)),
+  );
   const [autoAccept, setAutoAccept] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
   const submit = async () => {
     if (!category) return;
+    const startsAt = parseInputDateTime(startText);
+    const endsAt = parseInputDateTime(endText);
+    if (!startsAt || !endsAt) {
+      setError("Enter the time as YYYY-MM-DD HH:mm.");
+      return;
+    }
+    if (startsAt.getTime() <= Date.now()) {
+      setError("Start time must be in the future.");
+      return;
+    }
+    if (endsAt.getTime() <= startsAt.getTime()) {
+      setError("End time must be after start time.");
+      return;
+    }
     setSubmitting(true);
     setError("");
     try {
       const { spotId } = await createSpot({
         category,
         placeId: place.placeId,
-        startsAt: new Date(Date.now() + HOUR).toISOString(),
+        startsAt: startsAt.toISOString(),
+        endsAt: endsAt.toISOString(),
+        title: title.trim(),
         maxMembers,
         description: description.trim() || undefined,
         autoAccept,
@@ -80,6 +106,7 @@ export function SpotForm({ place, onCreated }: SpotFormProps) {
             style={styles.input}
             placeholder="Write a memo."
             placeholderTextColor="#888"
+            maxLength={50}
             value={title}
             onChangeText={setTitle}
           />
@@ -92,6 +119,7 @@ export function SpotForm({ place, onCreated }: SpotFormProps) {
             placeholder="Write a Description"
             placeholderTextColor="#888"
             multiline
+            maxLength={500}
             textAlignVertical="top"
             value={description}
             onChangeText={setDescription}
@@ -113,6 +141,32 @@ export function SpotForm({ place, onCreated }: SpotFormProps) {
               </SheetTouchable>
             ))}
           </View>
+        </View>
+
+        <View style={styles.field}>
+          <Text style={styles.label}>Start</Text>
+          <SheetTextInput
+            style={styles.input}
+            placeholder="YYYY-MM-DD HH:mm"
+            placeholderTextColor="#888"
+            keyboardType="numbers-and-punctuation"
+            maxLength={16}
+            value={startText}
+            onChangeText={setStartText}
+          />
+        </View>
+
+        <View style={styles.field}>
+          <Text style={styles.label}>End</Text>
+          <SheetTextInput
+            style={styles.input}
+            placeholder="YYYY-MM-DD HH:mm"
+            placeholderTextColor="#888"
+            keyboardType="numbers-and-punctuation"
+            maxLength={16}
+            value={endText}
+            onChangeText={setEndText}
+          />
         </View>
 
         <View style={[styles.field, styles.seaterField]}>
@@ -163,7 +217,7 @@ export function SpotForm({ place, onCreated }: SpotFormProps) {
         {!!error && <Text style={styles.error}>{error}</Text>}
         <PrimaryButton
           label="Registration"
-          disabled={!category || submitting}
+          disabled={!category || !title.trim() || submitting}
           onPress={submit}
         />
       </View>
