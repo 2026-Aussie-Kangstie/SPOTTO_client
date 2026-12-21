@@ -3,10 +3,10 @@ import BottomSheet, {
   BottomSheetScrollView,
   TouchableOpacity as SheetTouchable,
 } from "@gorhom/bottom-sheet";
-import { Image } from "expo-image";
 import { Ref, useState } from "react";
 import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { ScrollView } from "react-native-gesture-handler";
+import { PlateBadge } from "./plate-badge";
 
 const Touchable = Platform.OS === "web" ? Pressable : SheetTouchable;
 
@@ -169,23 +169,10 @@ export function ActivitySheet({ ref }: { ref?: Ref<BottomSheet> }) {
           {spots.map((item) => (
             <View key={item.id} style={styles.card}>
               <View style={styles.cardLeft}>
-                <View style={styles.plateArea}>
-                  <View style={styles.carArea}>
-                    <Image
-                      source={require("@/assets/icon/SPORT.svg")}
-                      style={styles.car}
-                    />
-                  </View>
-                  <View style={styles.plate}>
-                    <View style={styles.plateInner}>
-                      {item.plate.map((part, index) => (
-                        <Text key={index} style={styles.plateText}>
-                          {part}
-                        </Text>
-                      ))}
-                    </View>
-                  </View>
-                </View>
+                <PlateBadge
+                  plateNumber={item.plate.join("-")}
+                  style={styles.plateArea}
+                />
                 <View style={styles.info}>
                   <View style={styles.infoTop}>
                     <Text style={styles.cardTitle}>{item.title}</Text>
@@ -292,36 +279,8 @@ const styles = StyleSheet.create({
     gap: 16,
   },
   plateArea: {
-    width: 80,
     height: 70,
     justifyContent: "center",
-  },
-  carArea: {
-    height: 40,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  car: {
-    width: 75,
-    height: 26.8,
-  },
-  plate: {
-    padding: 1,
-    backgroundColor: Colors.primary[500],
-  },
-  plateInner: {
-    height: 26,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 6,
-    borderWidth: 0.6,
-    borderColor: Colors.primary[900],
-  },
-  plateText: {
-    color: Colors.primary[900],
-    fontFamily: Fonts.bold,
-    fontSize: 16,
   },
   info: {
     height: 70,
