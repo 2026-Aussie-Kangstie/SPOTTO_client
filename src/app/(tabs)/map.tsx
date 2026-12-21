@@ -7,10 +7,22 @@ import {
 import { PlaceMarker } from "@/components/map/place-marker";
 import { SpotMarker } from "@/components/map/spot-marker";
 import BottomSheet from "@gorhom/bottom-sheet";
-import { router } from "expo-router";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { router, useFocusEffect } from "expo-router";
+import { useCallback, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import MapView from "react-native-maps";
+
+const REFRESH_INTERVAL = 15000;
+
+function keepIfSame<T>(previous: T, next: T) {
+  return JSON.stringify(previous) === JSON.stringify(next) ? previous : next;
+}
+
+function isSpotAt(spot: Spot, place: Place) {
+  if (!spot.plateNumber) return false;
+  if (spot.placeName) return spot.placeName === place.name;
+  return spot.lat === place.lat && spot.lng === place.lng;
+}
 
 const MELBOURNE = {
   latitude: -37.8136,
@@ -38,17 +50,30 @@ export default function MapScreen() {
   const loadSpots = useCallback(
     () =>
       getSpots({ lat: MELBOURNE.latitude, lng: MELBOURNE.longitude }).then(
-        (response) => setSpots(response.spots),
+        (response) =>
+          setSpots((previous) => keepIfSame(previous, response.spots)),
       ),
     [],
   );
 
-  useEffect(() => {
-    Promise.all([
-      loadSpots(),
-      getPlaces().then((response) => setPlaces(response.places)),
-    ]).catch(handleError);
-  }, [loadSpots, handleError]);
+  const refresh = useCallback(
+    () =>
+      Promise.all([
+        loadSpots(),
+        getPlaces().then((response) =>
+          setPlaces((previous) => keepIfSame(previous, response.places)),
+        ),
+      ]).catch(handleError),
+    [loadSpots, handleError],
+  );
+
+  useFocusEffect(
+    useCallback(() => {
+      refresh();
+      const timer = setInterval(refresh, REFRESH_INTERVAL);
+      return () => clearInterval(timer);
+    }, [refresh]),
+  );
 
   const selectSpot = (spotId: number) => {
     setSelectedId(spotId);
@@ -57,8 +82,18 @@ export default function MapScreen() {
     sheetRef.current?.snapToIndex(1);
   };
 
+  const selectPlace = (placeId: number) => {
+    setSelectedPlaceId(placeId);
+    setSelectedId(null);
+    setRegistering(false);
+    sheetRef.current?.snapToIndex(1);
+  };
+
   const selectedPlace =
     places.find((place) => place.placeId === selectedPlaceId) ?? null;
+
+  const placeSpotsOf = (place: Place) =>
+    spots.filter((spot) => isSpotAt(spot, place));
 
   return (
     <View style={styles.screen}>
@@ -78,55 +113,45 @@ export default function MapScreen() {
           sheetRef.current?.snapToIndex(0);
         }}
       >
-        {places
-          .filter(
-            (place) =>
-              !spots.some(
-                (spot) => spot.lat === place.lat && spot.lng === place.lng,
-              ),
-          )
-          .map((place) => (
-            <PlaceMarker
+        {places.map((place) => {
+          const placeSpots = placeSpotsOf(place);
+          if (placeSpots.length === 0) {
+            return (
+              <PlaceMarker
+                key={`place-${place.placeId}`}
+                latitude={place.lat}
+                longitude={place.lng}
+                selected={selectedPlaceId === place.placeId}
+                onPress={() => selectPlace(place.placeId)}
+              />
+            );
+          }
+          return (
+            <SpotMarker
               key={`place-${place.placeId}`}
               latitude={place.lat}
               longitude={place.lng}
-              selected={selectedPlaceId === place.placeId}
-              onPress={() => {
-                setSelectedPlaceId(place.placeId);
-                setSelectedId(null);
-                setRegistering(false);
-                sheetRef.current?.snapToIndex(1);
-              }}
+              plateNumber={
+                (
+                  placeSpots.find((spot) => spot.spotId === selectedId) ??
+                  placeSpots[0]
+                ).plateNumber ?? ""
+              }
+              selected={
+                selectedPlaceId === place.placeId ||
+                placeSpots.some((spot) => spot.spotId === selectedId)
+              }
+              onPress={() => selectPlace(place.placeId)}
             />
-          ))}
-        {spots.map((spot) =>
-          spot.plateNumber ? (
-            <SpotMarker
-              key={spot.spotId}
-              latitude={spot.lat}
-              longitude={spot.lng}
-              plateNumber={spot.plateNumber}
-              selected={selectedId === spot.spotId}
-              onPress={() => selectSpot(spot.spotId)}
-            />
-          ) : null,
-        )}
+          );
+        })}
       </MapView>
       <ActivitySheet
         ref={sheetRef}
         spots={spots}
         selectedSpot={spots.find((spot) => spot.spotId === selectedId) ?? null}
         selectedPlace={selectedPlace}
-        placeSpots={
-          selectedPlace
-            ? spots.filter(
-                (spot) =>
-                  !!spot.plateNumber &&
-                  spot.lat === selectedPlace.lat &&
-                  spot.lng === selectedPlace.lng,
-              )
-            : []
-        }
+        placeSpots={selectedPlace ? placeSpotsOf(selectedPlace) : []}
         registering={registering}
         onRegister={() => {
           setRegistering(true);
