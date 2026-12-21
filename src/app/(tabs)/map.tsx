@@ -1,9 +1,10 @@
 import { ApiError } from "@/api/client";
-import { getSpots, Spot } from "@/api/spots";
+import { getPlaces, getSpots, Place, Spot } from "@/api/spots";
 import {
   ActivitySheet,
   SHEET_PEEK_HEIGHT,
 } from "@/components/map/activity-sheet";
+import { PlaceMarker } from "@/components/map/place-marker";
 import { SpotMarker } from "@/components/map/spot-marker";
 import BottomSheet from "@gorhom/bottom-sheet";
 import { router } from "expo-router";
@@ -21,11 +22,19 @@ const MELBOURNE = {
 export default function MapScreen() {
   const sheetRef = useRef<BottomSheet>(null);
   const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [selectedPlaceId, setSelectedPlaceId] = useState<number | null>(null);
   const [spots, setSpots] = useState<Spot[]>([]);
+  const [places, setPlaces] = useState<Place[]>([]);
 
   useEffect(() => {
-    getSpots({ lat: MELBOURNE.latitude, lng: MELBOURNE.longitude })
-      .then(({ spots }) => setSpots(spots))
+    Promise.all([
+      getSpots({ lat: MELBOURNE.latitude, lng: MELBOURNE.longitude }),
+      getPlaces(),
+    ])
+      .then(([spotsResponse, placesResponse]) => {
+        setSpots(spotsResponse.spots);
+        setPlaces(placesResponse.places);
+      })
       .catch((error) => {
         if (error instanceof ApiError && error.status === 401) {
           router.replace("/(auth)/signin");
@@ -48,9 +57,29 @@ export default function MapScreen() {
         onPress={(event) => {
           if (event.nativeEvent.action === "marker-press") return;
           setSelectedId(null);
+          setSelectedPlaceId(null);
           sheetRef.current?.snapToIndex(0);
         }}
       >
+        {places
+          .filter(
+            (place) =>
+              !spots.some(
+                (spot) => spot.lat === place.lat && spot.lng === place.lng,
+              ),
+          )
+          .map((place) => (
+            <PlaceMarker
+              key={`place-${place.placeId}`}
+              latitude={place.lat}
+              longitude={place.lng}
+              selected={selectedPlaceId === place.placeId}
+              onPress={() => {
+                setSelectedPlaceId(place.placeId);
+                setSelectedId(null);
+              }}
+            />
+          ))}
         {spots.map((spot) =>
           spot.plateNumber ? (
             <SpotMarker
@@ -61,6 +90,7 @@ export default function MapScreen() {
               selected={selectedId === spot.spotId}
               onPress={() => {
                 setSelectedId(spot.spotId);
+                setSelectedPlaceId(null);
                 sheetRef.current?.snapToIndex(1);
               }}
             />

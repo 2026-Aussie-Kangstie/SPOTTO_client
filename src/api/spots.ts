@@ -51,3 +51,7 @@ export function searchPlaces(query: string) {
 export function createSpot(body: CreateSpotRequest) {
   return request<{ spotId: number }>("/spots", { method: "POST", body });
 }
+
+export function getPlaces() {
+  return searchPlaces(" ");
+}
