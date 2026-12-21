@@ -10,6 +10,8 @@ export type Spot = {
   isMine: boolean;
   placeName?: string;
   startsAt?: string;
+  endsAt?: string;
+  title?: string | null;
   memberCount?: number;
   maxMembers?: number;
   description?: string | null;
@@ -36,6 +38,8 @@ export type CreateSpotRequest = {
   category: Hobby;
   placeId: number;
   startsAt: string;
+  endsAt: string;
+  title: string;
   maxMembers: number;
   description?: string;
   autoAccept?: boolean;
