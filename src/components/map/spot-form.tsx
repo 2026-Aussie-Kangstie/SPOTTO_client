@@ -34,13 +34,14 @@ function errorMessage(error: unknown) {
 export function SpotForm({ place, onCreated }: SpotFormProps) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [category, setCategory] = useState<Hobby>("SPORT");
+  const [category, setCategory] = useState<Hobby | null>(null);
   const [maxMembers, setMaxMembers] = useState(MIN_MEMBERS);
   const [autoAccept, setAutoAccept] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
   const submit = async () => {
+    if (!category) return;
     setSubmitting(true);
     setError("");
     try {
@@ -162,7 +163,7 @@ export function SpotForm({ place, onCreated }: SpotFormProps) {
         {!!error && <Text style={styles.error}>{error}</Text>}
         <PrimaryButton
           label="Registration"
-          disabled={submitting}
+          disabled={!category || submitting}
           onPress={submit}
         />
       </View>
