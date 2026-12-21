@@ -129,6 +129,28 @@ export function requestSpot(spotId: number) {
   });
 }
 
+export type ReceivedRequest = {
+  requestId: number;
+  user: { userId: number; plateNumber: string | null; nickname: string | null };
+  status: string;
+  requestedAt: string;
+};
+
+export function getSpotRequests(spotId: number) {
+  return request<{ requests: ReceivedRequest[] }>(`/spots/${spotId}/requests`);
+}
+
+export function respondToRequest(
+  spotId: number,
+  requestId: number,
+  status: "ACCEPTED" | "REJECTED",
+) {
+  return request<SpotRequestResult>(`/spots/${spotId}/requests/${requestId}`, {
+    method: "PATCH",
+    body: { status },
+  });
+}
+
 export function getPlaces() {
   return searchPlaces(" ");
 }
