@@ -1,5 +1,5 @@
 import type { Spot } from "@/api/spots";
-import { Colors, Fonts } from "@/constants/theme";
+import { Fonts } from "@/constants/theme";
 import {
   CATEGORY_LABELS,
   formatSpotDate,
@@ -15,7 +15,7 @@ export function SpotCard({ spot }: { spot: Spot }) {
         <PlateBadge plateNumber={spot.plateNumber ?? ""} />
       </View>
       <View style={styles.info}>
-        <Text style={styles.title}>
+        <Text style={styles.title} numberOfLines={1}>
           {spot.title || CATEGORY_LABELS[spot.category]}
         </Text>
         {spot.memberCount !== undefined && spot.maxMembers !== undefined && (
@@ -49,8 +49,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingBottom: 8,
     borderWidth: 1,
-    borderColor: Colors.primary[500],
-    borderRadius: 8,
+    borderColor: "#D9D9D9",
+    borderRadius: 4,
   },
   info: {
     flex: 1,
