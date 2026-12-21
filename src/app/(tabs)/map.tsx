@@ -59,12 +59,19 @@ export default function MapScreen() {
               longitude={spot.lng}
               plateNumber={spot.plateNumber}
               selected={selectedId === spot.spotId}
-              onPress={() => setSelectedId(spot.spotId)}
+              onPress={() => {
+                setSelectedId(spot.spotId);
+                sheetRef.current?.snapToIndex(1);
+              }}
             />
           ) : null,
         )}
       </MapView>
-      <ActivitySheet ref={sheetRef} spots={spots}/>
+      <ActivitySheet
+        ref={sheetRef}
+        spots={spots}
+        selectedSpot={spots.find((spot) => spot.spotId === selectedId) ?? null}
+      />
     </View>
   );
 }
