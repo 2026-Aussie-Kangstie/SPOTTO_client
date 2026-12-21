@@ -1,3 +1,5 @@
+import type { Spot } from "@/api/spots";
+import type { Hobby } from "@/api/users";
 import { Colors, Fonts } from "@/constants/theme";
 import BottomSheet, {
   BottomSheetScrollView,
@@ -21,90 +23,31 @@ const TABS = [
 
 const CATEGORIES = ["All", "Sport", "Food", "Shopping", "Culture"] as const;
 
-const MOCK_SPOTS = [
-  {
-    id: 1,
-    title: "Play basketball",
-    category: "Sport",
-    members: "2/5 people",
-    host: "Jarry",
-    plate: ["921", "921"],
-    date: "Dec 24",
-    time: "12:30 ~ 13:30",
-    place: "Hayes Park",
-    isMine: false,
-  },
-  {
-    id: 2,
-    title: "Brunch together",
-    category: "Food",
-    members: "1/4 people",
-    host: "Mia",
-    plate: ["314", "208"],
-    date: "Dec 24",
-    time: "10:00 ~ 11:30",
-    place: "Surry Hills",
-    isMine: false,
-  },
-  {
-    id: 3,
-    title: "Weekend market",
-    category: "Shopping",
-    members: "3/6 people",
-    host: "Leo",
-    plate: ["572", "146"],
-    date: "Dec 26",
-    time: "09:00 ~ 12:00",
-    place: "Paddy's Markets",
-    isMine: false,
-  },
-  {
-    id: 4,
-    title: "Art gallery tour",
-    category: "Culture",
-    members: "2/4 people",
-    host: "Sora",
-    plate: ["805", "663"],
-    date: "Dec 27",
-    time: "14:00 ~ 16:00",
-    place: "Art Gallery of NSW",
-    isMine: true,
-  },
-  {
-    id: 5,
-    title: "Evening tennis",
-    category: "Sport",
-    members: "1/2 people",
-    host: "Noah",
-    plate: ["447", "390"],
-    date: "Dec 28",
-    time: "18:00 ~ 19:00",
-    place: "Moore Park",
-    isMine: true,
-  },
-  {
-    id: 6,
-    title: "Night noodle run",
-    category: "Food",
-    members: "4/8 people",
-    host: "Yuna",
-    plate: ["128", "754"],
-    date: "Dec 29",
-    time: "19:30 ~ 21:00",
-    place: "Chinatown",
-    isMine: false,
-  },
-];
+const CATEGORY_LABELS: Record<Hobby, string> = {
+  SPORT: "Sport",
+  FOOD: "Food",
+  SHOPPING: "Shopping",
+  CULTURE: "Culture",
+  ENTERTAINMENT: "Entertainment",
+  TRAVEL: "Travel",
+  CRAFT: "Craft",
+};
 
-export function ActivitySheet({ ref }: { ref?: Ref<BottomSheet> }) {
+type ActivitySheetProps = {
+  ref?: Ref<BottomSheet>;
+  spots?: Spot[];
+};
+
+export function ActivitySheet({ ref, spots = [] }: ActivitySheetProps) {
   const [tab, setTab] = useState<(typeof TABS)[number]["key"]>("local");
   const [category, setCategory] =
     useState<(typeof CATEGORIES)[number]>("All");
 
-  const spots = MOCK_SPOTS.filter(
+  const visibleSpots = spots.filter(
     (item) =>
+      !!item.plateNumber &&
       (tab === "local" || item.isMine) &&
-      (category === "All" || item.category === category),
+      (category === "All" || CATEGORY_LABELS[item.category] === category),
   );
 
   return (
@@ -166,26 +109,18 @@ export function ActivitySheet({ ref }: { ref?: Ref<BottomSheet> }) {
         </View>
 
         <View style={styles.list}>
-          {spots.map((item) => (
-            <View key={item.id} style={styles.card}>
-              <View style={styles.cardLeft}>
-                <PlateBadge
-                  plateNumber={item.plate.join("-")}
-                  style={styles.plateArea}
-                />
-                <View style={styles.info}>
-                  <View style={styles.infoTop}>
-                    <Text style={styles.cardTitle}>{item.title}</Text>
-                    <Text style={styles.detail}>{item.members}</Text>
-                  </View>
-                  <Text style={styles.host}>{item.host}</Text>
-                </View>
-              </View>
-              <View style={styles.schedule}>
-                <Text style={styles.detail}>{item.date}</Text>
-                <Text style={styles.detail}>{item.time}</Text>
-                <Text style={styles.detail}>{item.place}</Text>
-              </View>
+          {visibleSpots.length === 0 && (
+            <Text style={styles.empty}>No spots nearby.</Text>
+          )}
+          {visibleSpots.map((item) => (
+            <View key={item.spotId} style={styles.card}>
+              <PlateBadge
+                plateNumber={item.plateNumber ?? ""}
+                style={styles.plateArea}
+              />
+              <Text style={styles.cardTitle}>
+                {CATEGORY_LABELS[item.category]}
+              </Text>
             </View>
           ))}
         </View>
@@ -271,41 +206,20 @@ const styles = StyleSheet.create({
   card: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
-  },
-  cardLeft: {
-    flexDirection: "row",
-    alignItems: "center",
     gap: 16,
   },
   plateArea: {
     height: 70,
     justifyContent: "center",
   },
-  info: {
-    height: 70,
-    justifyContent: "space-between",
-  },
-  infoTop: {
-    gap: 4,
-  },
   cardTitle: {
     color: "#444",
     fontFamily: Fonts.semiBold,
     fontSize: 16,
   },
-  detail: {
+  empty: {
     color: "#444",
     fontFamily: Fonts.regular,
     fontSize: 14,
-  },
-  host: {
-    color: "#444",
-    fontFamily: Fonts.regular,
-    fontSize: 12,
-  },
-  schedule: {
-    alignItems: "flex-end",
-    gap: 4,
   },
 });
