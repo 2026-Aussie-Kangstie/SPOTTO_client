@@ -53,10 +53,8 @@ export default function SigninScreen() {
     <ScrollView
       automaticallyAdjustKeyboardInsets
       keyboardShouldPersistTaps="handled"
-      style={[
-        styles.screen,
-        { paddingBottom: insets.bottom },
-      ]}
+      style={styles.screen}
+      contentContainerStyle={{ paddingBottom: insets.bottom }}
     >
       <View style={styles.wrap}>
         <View style={[styles.topBanner, { height: 220 + insets.top }]}></View>

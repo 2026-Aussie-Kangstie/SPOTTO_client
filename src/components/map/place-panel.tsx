@@ -19,7 +19,7 @@ export function PlacePanel({
   onSelectSpot,
 }: PlacePanelProps) {
   return (
-    <View style={styles.panel}>
+    <View style={[styles.panel, spots.length > 0 && styles.panelFilled]}>
       <View style={styles.header}>
         <View style={styles.headerText}>
           <Text style={styles.name}>{place.name}</Text>
@@ -63,6 +63,9 @@ const styles = StyleSheet.create({
   panel: {
     paddingTop: 13,
     gap: 40,
+  },
+  panelFilled: {
+    gap: 20,
   },
   header: {
     gap: 20,

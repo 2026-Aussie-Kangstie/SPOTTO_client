@@ -1,10 +1,9 @@
 import type { Place, Spot } from "@/api/spots";
-import { PrimaryButton } from "@/components/common/primary-button";
 import { Colors, Fonts } from "@/constants/theme";
 import {
   CATEGORY_LABELS,
   formatSpotDate,
-  formatSpotTime,
+  formatSpotTimeRange,
 } from "@/lib/spot-format";
 import BottomSheet, { BottomSheetScrollView } from "@gorhom/bottom-sheet";
 import { Ref, useState } from "react";
@@ -15,17 +14,19 @@ import { PlateBadge } from "./plate-badge";
 import { SheetTouchable as Touchable } from "./sheet-touchable";
 import { SpotCard } from "./spot-card";
 import { SpotForm } from "./spot-form";
+import { SpotRequestButton } from "./spot-request-button";
 
 export const SHEET_PEEK_HEIGHT = 172;
+export const SHEET_HALF_HEIGHT = 467;
 
-const SNAP_POINTS = [SHEET_PEEK_HEIGHT, 467, "90%"];
+const SNAP_POINTS = [SHEET_PEEK_HEIGHT, SHEET_HALF_HEIGHT, "90%"];
 
 const TABS = [
   { key: "local", label: "local", title: "Local" },
   { key: "mypin", label: "Mypin", title: "Mypin" },
 ] as const;
 
-const CATEGORIES = ["All", "Sport", "Food", "Shopping", "Culture"] as const;
+const CATEGORIES = ["All", ...Object.values(CATEGORY_LABELS)];
 
 type ActivitySheetProps = {
   ref?: Ref<BottomSheet>;
@@ -37,6 +38,7 @@ type ActivitySheetProps = {
   onRegister?: () => void;
   onCreated?: (spotId: number) => void;
   onSelectSpot?: (spotId: number) => void;
+  onRequested?: () => void;
 };
 
 export function ActivitySheet({
@@ -49,10 +51,10 @@ export function ActivitySheet({
   onRegister,
   onCreated,
   onSelectSpot,
+  onRequested,
 }: ActivitySheetProps) {
   const [tab, setTab] = useState<(typeof TABS)[number]["key"]>("local");
-  const [category, setCategory] =
-    useState<(typeof CATEGORIES)[number]>("All");
+  const [category, setCategory] = useState("All");
 
   const visibleSpots = spots.filter(
     (item) =>
@@ -95,8 +97,13 @@ export function ActivitySheet({
           <View style={styles.detail}>
             <PlateBadge plateNumber={selectedSpot.plateNumber ?? ""} />
             <View style={styles.detailInfo}>
+              {!!selectedSpot.host?.nickname && (
+                <Text style={styles.hostName}>
+                  {selectedSpot.host.nickname}
+                </Text>
+              )}
               <Text style={styles.detailTitle}>
-                {CATEGORY_LABELS[selectedSpot.category]}
+                {selectedSpot.title || CATEGORY_LABELS[selectedSpot.category]}
               </Text>
               {selectedSpot.memberCount !== undefined &&
                 selectedSpot.maxMembers !== undefined && (
@@ -113,7 +120,10 @@ export function ActivitySheet({
                     {formatSpotDate(selectedSpot.startsAt)}
                   </Text>
                   <Text style={styles.scheduleText}>
-                    {formatSpotTime(selectedSpot.startsAt)}
+                    {formatSpotTimeRange(
+                      selectedSpot.startsAt,
+                      selectedSpot.endsAt,
+                    )}
                   </Text>
                 </View>
               )}
@@ -128,18 +138,13 @@ export function ActivitySheet({
                 </Text>
               )}
             </View>
-            {!selectedSpot.isMine &&
-              selectedSpot.myRequestStatus !== "ACCEPTED" && (
-                <PrimaryButton
-                  label={
-                    selectedSpot.myRequestStatus
-                      ? "Awaiting acceptance"
-                      : "Spotto!!"
-                  }
-                  disabled={!!selectedSpot.myRequestStatus}
-                  style={styles.detailButton}
-                />
-              )}
+            {!selectedSpot.isMine && (
+              <SpotRequestButton
+                key={selectedSpot.spotId}
+                spot={selectedSpot}
+                onRequested={onRequested}
+              />
+            )}
           </View>
         ) : (
           <>
@@ -193,7 +198,13 @@ export function ActivitySheet({
                 <Text style={styles.empty}>No pins have been registered.</Text>
               )}
               {visibleSpots.map((item) => (
-                <SpotCard key={item.spotId} spot={item} />
+                <Touchable
+                  key={item.spotId}
+                  accessibilityRole="button"
+                  onPress={() => onSelectSpot?.(item.spotId)}
+                >
+                  <SpotCard spot={item} />
+                </Touchable>
               ))}
             </View>
           </>
@@ -310,13 +321,15 @@ const styles = StyleSheet.create({
     fontSize: 14,
     textAlign: "center",
   },
+  hostName: {
+    color: "#666",
+    fontFamily: Fonts.regular,
+    fontSize: 16,
+  },
   detailTitle: {
     color: "#444",
     fontFamily: Fonts.semiBold,
     fontSize: 24,
-  },
-  detailButton: {
-    marginTop: 8,
   },
   empty: {
     color: "#444",

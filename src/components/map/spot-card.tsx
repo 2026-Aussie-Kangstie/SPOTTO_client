@@ -1,9 +1,9 @@
 import type { Spot } from "@/api/spots";
-import { Fonts } from "@/constants/theme";
+import { Colors, Fonts } from "@/constants/theme";
 import {
   CATEGORY_LABELS,
   formatSpotDate,
-  formatSpotTime,
+  formatSpotTimeRange,
 } from "@/lib/spot-format";
 import { StyleSheet, Text, View } from "react-native";
 import { PlateBadge } from "./plate-badge";
@@ -11,9 +11,13 @@ import { PlateBadge } from "./plate-badge";
 export function SpotCard({ spot }: { spot: Spot }) {
   return (
     <View style={styles.card}>
-      <PlateBadge plateNumber={spot.plateNumber ?? ""} style={styles.plateArea} />
+      <View style={styles.plateBox}>
+        <PlateBadge plateNumber={spot.plateNumber ?? ""} />
+      </View>
       <View style={styles.info}>
-        <Text style={styles.title}>{CATEGORY_LABELS[spot.category]}</Text>
+        <Text style={styles.title}>
+          {spot.title || CATEGORY_LABELS[spot.category]}
+        </Text>
         {spot.memberCount !== undefined && spot.maxMembers !== undefined && (
           <Text style={styles.detail}>
             {spot.memberCount}/{spot.maxMembers} people
@@ -23,7 +27,9 @@ export function SpotCard({ spot }: { spot: Spot }) {
       {!!spot.startsAt && (
         <View style={styles.schedule}>
           <Text style={styles.detail}>{formatSpotDate(spot.startsAt)}</Text>
-          <Text style={styles.detail}>{formatSpotTime(spot.startsAt)}</Text>
+          <Text style={styles.detail}>
+            {formatSpotTimeRange(spot.startsAt, spot.endsAt)}
+          </Text>
           {!!spot.placeName && (
             <Text style={styles.detail}>{spot.placeName}</Text>
           )}
@@ -39,9 +45,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 16,
   },
-  plateArea: {
-    height: 70,
-    justifyContent: "center",
+  plateBox: {
+    paddingHorizontal: 8,
+    paddingBottom: 8,
+    borderWidth: 1,
+    borderColor: Colors.primary[500],
+    borderRadius: 8,
   },
   info: {
     flex: 1,
