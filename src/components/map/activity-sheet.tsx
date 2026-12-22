@@ -14,6 +14,7 @@ import { PlateBadge } from "./plate-badge";
 import { SheetTouchable as Touchable } from "./sheet-touchable";
 import { SpotCard } from "./spot-card";
 import { SpotForm } from "./spot-form";
+import { SpotChatButton } from "./spot-chat-button";
 import { SpotRequestButton } from "./spot-request-button";
 import { SpotRequestList } from "./spot-request-list";
 
@@ -148,6 +149,9 @@ export function ActivitySheet({
                 </Text>
               )}
             </View>
+            {selectedSpot.isMine && !!selectedSpot.roomId && (
+              <SpotChatButton roomId={selectedSpot.roomId} />
+            )}
             {!selectedSpot.isMine && (
               <SpotRequestButton
                 key={selectedSpot.spotId}
