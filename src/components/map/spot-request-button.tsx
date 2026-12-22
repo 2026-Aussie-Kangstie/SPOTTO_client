@@ -1,5 +1,6 @@
 import { ApiError } from "@/api/client";
-import { requestSpot, Spot } from "@/api/spots";
+import { cancelSpotRequest, requestSpot, Spot } from "@/api/spots";
+import { ConfirmModal } from "@/components/common/confirm-modal";
 import { PrimaryButton } from "@/components/common/primary-button";
 import { Fonts } from "@/constants/theme";
 import { useState } from "react";
@@ -15,12 +16,19 @@ function errorMessage(error: unknown) {
   return "Something went wrong. Please try again.";
 }
 
-export function SpotRequestButton({ spot, onRequested }: SpotRequestButtonProps) {
-  const [requestedStatus, setRequestedStatus] = useState<string | null>(null);
+export function SpotRequestButton({
+  spot,
+  onRequested,
+}: SpotRequestButtonProps) {
+  const [localStatus, setLocalStatus] = useState<string | null | undefined>(
+    undefined,
+  );
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [cancelOpen, setCancelOpen] = useState(false);
 
-  const status = spot.myRequestStatus ?? requestedStatus;
+  const status =
+    localStatus === undefined ? (spot.myRequestStatus ?? null) : localStatus;
   if (status === "ACCEPTED") return null;
 
   const submit = async () => {
@@ -28,7 +36,22 @@ export function SpotRequestButton({ spot, onRequested }: SpotRequestButtonProps)
     setError("");
     try {
       const result = await requestSpot(spot.spotId);
-      setRequestedStatus(result.status);
+      setLocalStatus(result.status);
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      setSubmitting(false);
+      onRequested?.();
+    }
+  };
+
+  const cancelRequest = async () => {
+    setCancelOpen(false);
+    setSubmitting(true);
+    setError("");
+    try {
+      await cancelSpotRequest(spot.spotId);
+      setLocalStatus(null);
     } catch (e) {
       setError(errorMessage(e));
     } finally {
@@ -42,8 +65,16 @@ export function SpotRequestButton({ spot, onRequested }: SpotRequestButtonProps)
       {!!error && <Text style={styles.error}>{error}</Text>}
       <PrimaryButton
         label={status ? "Awaiting acceptance" : "Spotto!!"}
-        disabled={!!status || submitting}
-        onPress={submit}
+        disabled={submitting}
+        onPress={status ? () => setCancelOpen(true) : submit}
+        style={status ? styles.awaiting : undefined}
+      />
+      <ConfirmModal
+        visible={cancelOpen}
+        message={"Do you want to cancel\nthe group Spotto?"}
+        confirmLabel="cancel"
+        onClose={() => setCancelOpen(false)}
+        onConfirm={cancelRequest}
       />
     </View>
   );
@@ -54,6 +85,9 @@ const styles = StyleSheet.create({
     alignSelf: "stretch",
     marginTop: 8,
     gap: 8,
+  },
+  awaiting: {
+    backgroundColor: "#D9D9D9",
   },
   error: {
     color: "#FF6435",

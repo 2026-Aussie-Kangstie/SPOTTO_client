@@ -133,6 +133,10 @@ export function requestSpot(spotId: number) {
   });
 }
 
+export function cancelSpotRequest(spotId: number) {
+  return request(`/spots/${spotId}/requests/me`, { method: "DELETE" });
+}
+
 export type ReceivedRequest = {
   requestId: number;
   user: { userId: number; plateNumber: string | null; nickname: string | null };
