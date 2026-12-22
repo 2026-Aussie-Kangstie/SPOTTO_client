@@ -2,7 +2,7 @@ import type { ChatMessage } from "@/api/chat";
 import { MessageBubble } from "@/components/chat/message-bubble";
 import { Colors, Fonts } from "@/constants/theme";
 import { useChatRoom } from "@/hooks/use-chat-room";
-import { formatSpotTime } from "@/lib/spot-format";
+import { formatChatDate, formatSpotTime, isSameDay } from "@/lib/spot-format";
 import { Image } from "expo-image";
 import { router, useLocalSearchParams } from "expo-router";
 import { useMemo, useRef, useState } from "react";
@@ -21,7 +21,10 @@ function sameRun(a: ChatMessage | undefined, b: ChatMessage | undefined) {
   if (!a || !b || a.senderId === null || a.senderId !== b.senderId) {
     return false;
   }
-  return formatSpotTime(a.sentAt) === formatSpotTime(b.sentAt);
+  return (
+    isSameDay(a.sentAt, b.sentAt) &&
+    formatSpotTime(a.sentAt) === formatSpotTime(b.sentAt)
+  );
 }
 
 export default function ChatRoomScreen() {
@@ -94,23 +97,36 @@ export default function ChatRoomScreen() {
         contentContainerStyle={styles.listContent}
         data={messages}
         keyExtractor={(item) => String(item.messageId)}
-        onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: false })}
+        onContentSizeChange={() =>
+          listRef.current?.scrollToEnd({ animated: false })
+        }
         renderItem={({ item, index }) => {
           const mine = item.senderId === myId;
-          const continued = sameRun(messages[index - 1], item);
+          const previous = messages[index - 1];
+          const continued = sameRun(previous, item);
+          const newDay = !previous || !isSameDay(previous.sentAt, item.sentAt);
           return (
-            <MessageBubble
-              message={item}
-              mine={mine}
-              senderName={
-                item.senderId === null
-                  ? ""
-                  : (names.get(item.senderId) ?? "Guest")
-              }
-              showName={!mine && !continued}
-              showTime={!sameRun(item, messages[index + 1])}
-              continued={continued}
-            />
+            <>
+              {newDay && (
+                <Text
+                  style={[styles.dateLabel, index > 0 && styles.dateLabelGap]}
+                >
+                  {formatChatDate(item.sentAt)}
+                </Text>
+              )}
+              <MessageBubble
+                message={item}
+                mine={mine}
+                senderName={
+                  item.senderId === null
+                    ? ""
+                    : (names.get(item.senderId) ?? "Guest")
+                }
+                showName={!mine && !continued}
+                showTime={!sameRun(item, messages[index + 1])}
+                continued={continued}
+              />
+            </>
           );
         }}
       />
@@ -118,7 +134,10 @@ export default function ChatRoomScreen() {
       {!!error && <Text style={styles.error}>{error}</Text>}
 
       <View
-        style={[styles.inputBar, { paddingBottom: Math.max(insets.bottom, 16) }]}
+        style={[
+          styles.inputBar,
+          { paddingBottom: Math.max(insets.bottom, 16) },
+        ]}
       >
         <View style={styles.plusButton}>
           <Image
@@ -186,6 +205,16 @@ const styles = StyleSheet.create({
   },
   listContent: {
     paddingVertical: 36,
+  },
+  dateLabel: {
+    marginBottom: 4,
+    textAlign: "center",
+    color: "#888",
+    fontFamily: Fonts.medium,
+    fontSize: 12,
+  },
+  dateLabelGap: {
+    marginTop: 12,
   },
   error: {
     paddingVertical: 8,
