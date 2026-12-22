@@ -23,6 +23,11 @@ export function SpotCard({ spot }: { spot: Spot }) {
             {spot.memberCount}/{spot.maxMembers} people
           </Text>
         )}
+        {!!spot.host?.nickname && (
+          <Text style={styles.nickname} numberOfLines={1}>
+            {spot.host.nickname}
+          </Text>
+        )}
       </View>
       {!!spot.startsAt && (
         <View style={styles.schedule}>
@@ -64,6 +69,11 @@ const styles = StyleSheet.create({
   schedule: {
     alignItems: "flex-end",
     gap: 4,
+  },
+  nickname: {
+    color: "#444",
+    fontFamily: Fonts.regular,
+    fontSize: 12,
   },
   detail: {
     color: "#444",
