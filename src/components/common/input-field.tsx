@@ -157,6 +157,7 @@ const styles = StyleSheet.create({
     alignSelf: "stretch",
     outlineStyle: "solid",
     outlineWidth: 0,
+    padding: 0,
     color: "#000000",
     fontFamily: Fonts.medium,
     fontSize: 16,
