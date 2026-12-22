@@ -41,6 +41,8 @@ export default function ChatRoomScreen() {
     return map;
   }, [room]);
 
+  const canSend = text.trim().length > 0 && !sending;
+
   const goBack = () => {
     if (router.canGoBack()) router.back();
     else router.replace("/chat");
@@ -121,8 +123,8 @@ export default function ChatRoomScreen() {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Send"
-          disabled={sending}
-          style={styles.sendButton}
+          disabled={!canSend}
+          style={[styles.sendButton, !canSend && styles.sendButtonDisabled]}
           onPress={submit}
         >
           <Image
@@ -221,7 +223,11 @@ const styles = StyleSheet.create({
     borderRadius: 100,
     backgroundColor: Colors.primary[500],
   },
+  sendButtonDisabled: {
+    borderColor: "#D9D9D9",
+    backgroundColor: "#D9D9D9",
+  },
   sendIcon: {
-    transform: [{ rotate: "90deg" }],
+    transform: [{ rotate: "180deg" }],
   },
 });
