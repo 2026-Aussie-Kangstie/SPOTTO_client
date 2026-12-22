@@ -80,3 +80,25 @@ export async function logout() {
     await clearTokens();
   }
 }
+
+export function sendResetCode(email: string) {
+  return request("/auth/email/send", { method: "POST", body: { email } });
+}
+
+export function verifyResetCode(email: string, code: string) {
+  return request("/auth/email/verify", {
+    method: "POST",
+    body: { email, code },
+  });
+}
+
+export function resetPassword(
+  email: string,
+  code: string,
+  newPassword: string,
+) {
+  return request("/auth/password", {
+    method: "PATCH",
+    body: { email, code, newPassword },
+  });
+}
