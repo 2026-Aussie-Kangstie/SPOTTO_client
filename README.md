@@ -4,7 +4,6 @@
 
 ## 데모 (예정)
 
-https://expo.dev/artifacts/eas/O6wEh22U7PoZPtQxRobdXKXDhMIJDZv_W58PhhDKybw.apk
 - 영어 시연 영상: (예정)
 - 설치 파일 / 웹 주소: (예정)
 
