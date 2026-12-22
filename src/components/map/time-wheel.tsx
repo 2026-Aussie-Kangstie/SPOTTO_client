@@ -154,7 +154,9 @@ export function TimeWheel({
       <WheelColumn
         values={HOURS}
         value={hour}
-        isDisabled={(item) => item * 60 + 60 - minuteStep < min || item * 60 > max}
+        isDisabled={(item) =>
+          item * 60 + 60 - minuteStep < min || item * 60 > max
+        }
         nearest={(item) =>
           Math.floor(Math.min(max, Math.max(min, item * 60 + minute)) / 60)
         }

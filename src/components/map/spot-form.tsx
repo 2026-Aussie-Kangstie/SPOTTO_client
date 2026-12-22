@@ -60,11 +60,12 @@ export function SpotForm({ place, onCreated }: SpotFormProps) {
   );
   const [endTouched, setEndTouched] = useState(false);
   const [editing, setEditing] = useState<TimeTarget | null>(null);
-  const [autoAccept, setAutoAccept] = useState(true);
+  const [autoAccept, setAutoAccept] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
   const minStart = earliestStart();
+  const closed = minStart > LAST_START;
 
   const changeStart = (next: number) => {
     setStart(next);
@@ -80,10 +81,7 @@ export function SpotForm({ place, onCreated }: SpotFormProps) {
 
   const submit = async () => {
     if (!category) return;
-    if (minStart > LAST_START) {
-      setError("Spots can only be created between 07:00 and 21:00.");
-      return;
-    }
+    if (closed) return;
     if (start < minStart) {
       setError("Start time must be in the future.");
       return;
@@ -160,7 +158,11 @@ export function SpotForm({ place, onCreated }: SpotFormProps) {
                   <View key={target} style={styles.timeField}>
                     <SheetTouchable
                       accessibilityRole="button"
-                      accessibilityState={{ expanded: editing === target }}
+                      accessibilityState={{
+                        expanded: editing === target,
+                        disabled: closed,
+                      }}
+                      disabled={closed}
                       style={[
                         styles.timeBox,
                         editing === target && styles.timeBoxActive,
@@ -184,8 +186,13 @@ export function SpotForm({ place, onCreated }: SpotFormProps) {
                   </View>
                 ))}
               </View>
+              {closed && (
+                <Text style={styles.notice}>
+                  Spots can be posted between 07:00 and 21:00.
+                </Text>
+              )}
             </View>
-            {editing && (
+            {editing && !closed && (
               <TimeWheel
                 key={editing}
                 value={editing === "start" ? start : end}
@@ -263,7 +270,7 @@ export function SpotForm({ place, onCreated }: SpotFormProps) {
         {!!error && <Text style={styles.error}>{error}</Text>}
         <PrimaryButton
           label="Registration"
-          disabled={!category || !title.trim() || submitting}
+          disabled={closed || !category || !title.trim() || submitting}
           onPress={submit}
         />
       </View>
@@ -313,6 +320,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.medium,
     fontSize: 16,
     outlineWidth: 0,
+    includeFontPadding: false,
   },
   multiline: {
     height: 100,
@@ -350,6 +358,11 @@ const styles = StyleSheet.create({
   },
   timeTextActive: {
     color: "#444",
+  },
+  notice: {
+    color: "#999",
+    fontFamily: Fonts.medium,
+    fontSize: 12,
   },
   timeSection: {
     gap: 16,

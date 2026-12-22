@@ -116,6 +116,7 @@ const styles = StyleSheet.create({
     outlineWidth: 0,
     fontFamily: Fonts.medium,
     fontSize: 16,
+    includeFontPadding: false,
   },
   notice: {
     color: "#999",
@@ -159,5 +160,6 @@ const styles = StyleSheet.create({
     color: "#000000",
     fontFamily: Fonts.medium,
     fontSize: 16,
+    includeFontPadding: false,
   },
 });
