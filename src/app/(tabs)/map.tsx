@@ -1,4 +1,5 @@
 import { ApiError } from "@/api/client";
+import { getMe } from "@/api/users";
 import {
   getPlaces,
   getSpotDetail,
@@ -53,6 +54,7 @@ export default function MapScreen() {
   const mapHeightRef = useRef(0);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [mineIds, setMineIds] = useState<number[]>([]);
+  const [myId, setMyId] = useState<number | null>(null);
   const [selectedPlaceId, setSelectedPlaceId] = useState<number | null>(null);
   const [spots, setSpots] = useState<Spot[]>([]);
   const [places, setPlaces] = useState<Place[]>([]);
@@ -66,6 +68,12 @@ export default function MapScreen() {
     }
     console.warn(error);
   }, []);
+
+  useEffect(() => {
+    getMe<{ userId: number }>()
+      .then((me) => setMyId(me.userId))
+      .catch(handleError);
+  }, [handleError]);
 
   const loadSpots = useCallback(
     () =>
@@ -158,7 +166,11 @@ export default function MapScreen() {
   const listedSpot = spots.find((spot) => spot.spotId === selectedId);
   const shownSpot =
     detail && detail.spotId === selectedId
-      ? withDetail(listedSpot, detail, mineIds.includes(detail.spotId))
+      ? withDetail(
+          listedSpot,
+          detail,
+          mineIds.includes(detail.spotId) || detail.host.userId === myId,
+        )
       : (listedSpot ?? null);
   const selectedSpot =
     shownSpot?.myRequestStatus === "REJECTED" ? null : shownSpot;
