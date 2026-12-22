@@ -5,7 +5,7 @@ import { useChatRoom } from "@/hooks/use-chat-room";
 import { formatChatDate, formatSpotTime, isSameDay } from "@/lib/spot-format";
 import { Image } from "expo-image";
 import { router, useLocalSearchParams } from "expo-router";
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   FlatList,
   KeyboardAvoidingView,
@@ -34,7 +34,7 @@ export default function ChatRoomScreen() {
     Number(roomId),
   );
   const [text, setText] = useState("");
-  const listRef = useRef<FlatList<ChatMessage>>(null);
+  const newestFirst = useMemo(() => [...messages].reverse(), [messages]);
 
   const names = useMemo(() => {
     const map = new Map<number, string>();
@@ -92,24 +92,22 @@ export default function ChatRoomScreen() {
       </View>
 
       <FlatList
-        ref={listRef}
+        inverted
         style={styles.list}
         contentContainerStyle={styles.listContent}
-        data={messages}
+        data={newestFirst}
         keyExtractor={(item) => String(item.messageId)}
-        onContentSizeChange={() =>
-          listRef.current?.scrollToEnd({ animated: false })
-        }
         renderItem={({ item, index }) => {
           const mine = item.senderId === myId;
-          const previous = messages[index - 1];
+          const previous = newestFirst[index + 1];
+          const next = newestFirst[index - 1];
           const continued = sameRun(previous, item);
           const newDay = !previous || !isSameDay(previous.sentAt, item.sentAt);
           return (
-            <>
+            <View>
               {newDay && (
                 <Text
-                  style={[styles.dateLabel, index > 0 && styles.dateLabelGap]}
+                  style={[styles.dateLabel, !!previous && styles.dateLabelGap]}
                 >
                   {formatChatDate(item.sentAt)}
                 </Text>
@@ -123,10 +121,10 @@ export default function ChatRoomScreen() {
                     : (names.get(item.senderId) ?? "Guest")
                 }
                 showName={!mine && !continued}
-                showTime={!sameRun(item, messages[index + 1])}
+                showTime={!sameRun(item, next)}
                 continued={continued}
               />
-            </>
+            </View>
           );
         }}
       />
