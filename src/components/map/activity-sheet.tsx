@@ -410,9 +410,9 @@ const styles = StyleSheet.create({
     fontSize: 24,
   },
   empty: {
-    color: "#444",
+    color: "#999",
     fontFamily: Fonts.regular,
-    fontSize: 14,
+    fontSize: 16,
     textAlign: "center",
   },
 });
