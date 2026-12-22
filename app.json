@@ -60,6 +60,12 @@
         "projectId": "af8178ef-c236-40bd-b81e-45a6553269f0"
       }
     },
-    "owner": "kangstie"
+    "owner": "kangstie",
+    "runtimeVersion": {
+      "policy": "fingerprint"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/af8178ef-c236-40bd-b81e-45a6553269f0"
+    }
   }
 }
