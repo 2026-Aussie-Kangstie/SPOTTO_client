@@ -48,6 +48,10 @@ export default function ChatRoomScreen() {
     else router.replace("/chat");
   };
 
+  const openMenu = () => {
+    // TODO:
+  };
+
   const submit = async () => {
     const content = text;
     setText("");
@@ -71,6 +75,17 @@ export default function ChatRoomScreen() {
         <Text style={styles.title} numberOfLines={1}>
           {room?.name ?? ""}
         </Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Menu"
+          hitSlop={12}
+          onPress={openMenu}
+        >
+          <Image
+            source={require("@/assets/icon/icon-hamburger-30.svg")}
+            style={styles.menuIcon}
+          />
+        </Pressable>
       </View>
 
       <FlatList
@@ -155,6 +170,10 @@ const styles = StyleSheet.create({
   icon: {
     width: 20,
     height: 20,
+  },
+  menuIcon: {
+    width: 30,
+    height: 30,
   },
   title: {
     flex: 1,
