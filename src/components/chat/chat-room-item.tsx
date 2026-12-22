@@ -1,7 +1,8 @@
 import type { RoomSummary } from "@/api/chat";
 import { Fonts } from "@/constants/theme";
 import { formatSpotTime } from "@/lib/spot-format";
-import { StyleSheet, Text, View } from "react-native";
+import { router } from "expo-router";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { PlateBadge } from "../map/plate-badge";
 
 type ChatRoomItemProps = {
@@ -11,7 +12,16 @@ type ChatRoomItemProps = {
 
 export function ChatRoomItem({ room, plateNumber }: ChatRoomItemProps) {
   return (
-    <View style={styles.item}>
+    <Pressable
+      accessibilityRole="button"
+      style={styles.item}
+      onPress={() =>
+        router.push({
+          pathname: "/chat/[roomId]",
+          params: { roomId: String(room.roomId) },
+        })
+      }
+    >
       <View style={styles.plateBox}>
         {plateNumber ? (
           <View style={styles.plate}>
@@ -35,7 +45,7 @@ export function ChatRoomItem({ room, plateNumber }: ChatRoomItemProps) {
           {room.lastMessage ?? ""}
         </Text>
       </View>
-    </View>
+    </Pressable>
   );
 }
 
