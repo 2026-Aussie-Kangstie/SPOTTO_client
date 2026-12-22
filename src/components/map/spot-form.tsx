@@ -60,7 +60,7 @@ export function SpotForm({ place, onCreated }: SpotFormProps) {
   );
   const [endTouched, setEndTouched] = useState(false);
   const [editing, setEditing] = useState<TimeTarget | null>(null);
-  const [autoAccept, setAutoAccept] = useState(true);
+  const [autoAccept, setAutoAccept] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
