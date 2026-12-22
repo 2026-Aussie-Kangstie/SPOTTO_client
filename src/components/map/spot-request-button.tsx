@@ -1,5 +1,5 @@
 import { ApiError } from "@/api/client";
-import { requestSpot, Spot } from "@/api/spots";
+import { cancelSpotRequest, requestSpot, Spot } from "@/api/spots";
 import { ConfirmModal } from "@/components/common/confirm-modal";
 import { PrimaryButton } from "@/components/common/primary-button";
 import { Fonts } from "@/constants/theme";
@@ -20,12 +20,15 @@ export function SpotRequestButton({
   spot,
   onRequested,
 }: SpotRequestButtonProps) {
-  const [requestedStatus, setRequestedStatus] = useState<string | null>(null);
+  const [localStatus, setLocalStatus] = useState<string | null | undefined>(
+    undefined,
+  );
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [cancelOpen, setCancelOpen] = useState(false);
 
-  const status = spot.myRequestStatus ?? requestedStatus;
+  const status =
+    localStatus === undefined ? (spot.myRequestStatus ?? null) : localStatus;
   if (status === "ACCEPTED") return null;
 
   const submit = async () => {
@@ -33,7 +36,7 @@ export function SpotRequestButton({
     setError("");
     try {
       const result = await requestSpot(spot.spotId);
-      setRequestedStatus(result.status);
+      setLocalStatus(result.status);
     } catch (e) {
       setError(errorMessage(e));
     } finally {
@@ -42,9 +45,19 @@ export function SpotRequestButton({
     }
   };
 
-  const cancelRequest = () => {
-    // TODO:
+  const cancelRequest = async () => {
     setCancelOpen(false);
+    setSubmitting(true);
+    setError("");
+    try {
+      await cancelSpotRequest(spot.spotId);
+      setLocalStatus(null);
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      setSubmitting(false);
+      onRequested?.();
+    }
   };
 
   return (
