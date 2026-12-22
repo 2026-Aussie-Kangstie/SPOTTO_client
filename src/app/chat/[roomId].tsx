@@ -208,6 +208,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.medium,
     fontSize: 16,
     outlineWidth: 0,
+    includeFontPadding: false,
   },
   sendButton: {
     width: 40,
