@@ -1,22 +1,44 @@
 import { ChatRoomItem } from "@/components/chat/chat-room-item";
 import { Colors, Fonts } from "@/constants/theme";
 import { useChatRooms } from "@/hooks/use-chat-rooms";
-import { FlatList, StyleSheet, Text, View } from "react-native";
+import { SectionList, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function ChatScreen() {
   const insets = useSafeAreaInsets();
   const { rooms, plates, error } = useChatRooms();
 
+  const sections = [
+    {
+      title: "Spotto Group",
+      data: rooms?.filter((room) => room.type !== "DIRECT") ?? [],
+    },
+    {
+      title: "Friend",
+      data: rooms?.filter((room) => room.type === "DIRECT") ?? [],
+    },
+  ].filter((section) => section.data.length > 0);
+
   return (
     <View style={[styles.screen, { paddingTop: insets.top + 8 }]}>
       <Text style={styles.title}>Chat</Text>
-      <FlatList
+      <SectionList
         style={styles.list}
         contentContainerStyle={styles.content}
-        data={rooms ?? []}
+        sections={sections}
+        stickySectionHeadersEnabled={false}
         keyExtractor={(room) => String(room.roomId)}
         ItemSeparatorComponent={Separator}
+        renderSectionHeader={({ section }) => (
+          <Text
+            style={[
+              styles.sectionTitle,
+              section !== sections[0] && styles.sectionGap,
+            ]}
+          >
+            {section.title}
+          </Text>
+        )}
         renderItem={({ item }) => (
           <ChatRoomItem room={item} plateNumber={plates[item.roomId] ?? null} />
         )}
@@ -48,7 +70,16 @@ const styles = StyleSheet.create({
   },
   list: {
     flex: 1,
-    marginTop: 30,
+    marginTop: 20,
+  },
+  sectionTitle: {
+    marginBottom: 12,
+    color: "#444",
+    fontFamily: Fonts.semiBold,
+    fontSize: 16,
+  },
+  sectionGap: {
+    marginTop: 40,
   },
   content: {
     flexGrow: 1,

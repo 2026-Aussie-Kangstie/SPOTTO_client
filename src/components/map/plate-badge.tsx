@@ -5,14 +5,24 @@ import { StyleProp, StyleSheet, Text, View, ViewStyle } from "react-native";
 type PlateBadgeProps = {
   plateNumber: string;
   style?: StyleProp<ViewStyle>;
+  hideCar?: boolean;
 };
 
-export function PlateBadge({ plateNumber, style }: PlateBadgeProps) {
+export function PlateBadge({
+  plateNumber,
+  style,
+  hideCar,
+}: PlateBadgeProps) {
   return (
     <View style={[styles.badge, style]}>
-      <View style={styles.carArea}>
-        <Image source={require("@/assets/icon/SPORT.svg")} style={styles.car} />
-      </View>
+      {!hideCar && (
+        <View style={styles.carArea}>
+          <Image
+            source={require("@/assets/icon/SPORT.svg")}
+            style={styles.car}
+          />
+        </View>
+      )}
       <View style={styles.plate}>
         <View style={styles.plateInner}>
           {plateNumber.split("-").map((part, index) => (
