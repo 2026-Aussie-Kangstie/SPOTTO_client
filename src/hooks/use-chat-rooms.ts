@@ -1,5 +1,6 @@
 import { ApiError } from "@/api/client";
 import { getRoom, getRooms, RoomSummary } from "@/api/chat";
+import { getMe } from "@/api/users";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useRef, useState } from "react";
 
@@ -15,8 +16,13 @@ export function useChatRooms() {
   const [plates, setPlates] = useState<Record<number, string | null>>({});
   const [error, setError] = useState("");
   const requestedRef = useRef(new Set<number>());
+  const myIdRef = useRef<number | null>(null);
 
   const load = useCallback(async () => {
+    if (myIdRef.current === null) {
+      const me = await getMe<{ userId: number }>();
+      myIdRef.current = me.userId;
+    }
     const list = await getRooms();
     setRooms(list);
     setError("");
@@ -26,7 +32,13 @@ export function useChatRooms() {
     const loaded = await Promise.all(
       missing.map((room) =>
         getRoom(room.roomId)
-          .then((detail) => [room.roomId, detail.members[0]?.plateNumber ?? null] as const)
+          .then((detail) => {
+            const member =
+              room.type === "DIRECT"
+                ? detail.members.find((m) => m.userId !== myIdRef.current)
+                : detail.members[0];
+            return [room.roomId, member?.plateNumber ?? null] as const;
+          })
           .catch(() => {
             requestedRef.current.delete(room.roomId);
             return null;

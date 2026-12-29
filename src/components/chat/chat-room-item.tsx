@@ -11,6 +11,8 @@ type ChatRoomItemProps = {
 };
 
 export function ChatRoomItem({ room, plateNumber }: ChatRoomItemProps) {
+  const direct = room.type === "DIRECT";
+
   return (
     <Pressable
       accessibilityRole="button"
@@ -22,20 +24,34 @@ export function ChatRoomItem({ room, plateNumber }: ChatRoomItemProps) {
         })
       }
     >
-      <View style={styles.plateBox}>
-        {plateNumber ? (
-          <View style={styles.plate}>
-            <PlateBadge plateNumber={plateNumber} style={styles.badge} />
-          </View>
-        ) : null}
-      </View>
-      <View style={styles.info}>
+      {direct ? (
+        <View style={styles.directPlate}>
+          {plateNumber ? (
+            <PlateBadge plateNumber={plateNumber} hideCar />
+          ) : null}
+        </View>
+      ) : (
+        <View style={styles.plateBox}>
+          {plateNumber ? (
+            <View style={styles.plate}>
+              <PlateBadge plateNumber={plateNumber} style={styles.badge} />
+            </View>
+          ) : null}
+        </View>
+      )}
+      <View style={[styles.info, direct && styles.directInfo]}>
         <View style={styles.head}>
           <View style={styles.titleRow}>
             <Text style={styles.title} numberOfLines={1}>
               {room.name}
             </Text>
-            <Text style={styles.count}>{room.memberCount} people</Text>
+            {!direct && (
+              <Text style={styles.count}>
+                {room.maxMembers === undefined
+                  ? `${room.memberCount} people`
+                  : `${room.memberCount}/${room.maxMembers}`}
+              </Text>
+            )}
           </View>
           {!!room.lastMessageAt && (
             <Text style={styles.time}>{formatSpotTime(room.lastMessageAt)}</Text>
@@ -77,9 +93,15 @@ const styles = StyleSheet.create({
     transform: [{ scale: 0.75 }],
     transformOrigin: "top left",
   },
+  directPlate: {
+    width: 80,
+  },
   info: {
     flex: 1,
     gap: 16,
+  },
+  directInfo: {
+    gap: 8,
   },
   head: {
     flexDirection: "row",

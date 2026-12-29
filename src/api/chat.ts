@@ -3,8 +3,10 @@ import type { Hobby } from "./users";
 
 export type RoomSummary = {
   roomId: number;
+  type?: "GROUP" | "DIRECT";
   name: string;
   memberCount: number;
+  maxMembers?: number;
   lastMessage: string | null;
   lastMessageAt: string | null;
   unreadCount: number;
