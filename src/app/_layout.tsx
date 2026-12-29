@@ -9,10 +9,12 @@ SplashScreen.preventAutoHideAsync();
 export default function RootLayout() {
   const pathname = usePathname();
   const [loaded, error] = useFonts({
-    "Pretendard-Regular": require("@/assets/fonts/Pretendard-Regular.otf"),
-    "Pretendard-Medium": require("@/assets/fonts/Pretendard-Medium.otf"),
-    "Pretendard-SemiBold": require("@/assets/fonts/Pretendard-SemiBold.otf"),
-    "Pretendard-Bold": require("@/assets/fonts/Pretendard-Bold.otf"),
+    "Pretendard-Regular": require("@/assets/fonts/Pretendard/Pretendard-Regular.otf"),
+    "Pretendard-Medium": require("@/assets/fonts/Pretendard/Pretendard-Medium.otf"),
+    "Pretendard-SemiBold": require("@/assets/fonts/Pretendard/Pretendard-SemiBold.otf"),
+    "Pretendard-Bold": require("@/assets/fonts/Pretendard/Pretendard-Bold.otf"),
+    "Dosis-Medium": require("@/assets/fonts/Dosis/Dosis-Medium.ttf"),
+    "Dosis-SemiBold": require("@/assets/fonts/Dosis/Dosis-SemiBold.ttf"),
   });
 
   const isReady = loaded || !!error;

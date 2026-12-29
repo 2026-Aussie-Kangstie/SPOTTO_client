@@ -161,7 +161,7 @@ export default function ChatRoomScreen() {
         >
           <Image
             source={require("@/assets/icon/icon-arrow-20.svg")}
-            style={[styles.icon, styles.sendIcon]}
+            style={[styles.icon, canSend ? styles.sendIconActive : styles.sendIcon]}
           />
         </Pressable>
       </View>
@@ -275,5 +275,8 @@ const styles = StyleSheet.create({
   },
   sendIcon: {
     transform: [{ rotate: "180deg" }],
+  },
+  sendIconActive: {
+    transform: [{ rotate: "90deg" }],
   },
 });

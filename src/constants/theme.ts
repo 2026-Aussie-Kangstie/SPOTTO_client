@@ -16,4 +16,6 @@ export const Fonts = {
   medium: 'Pretendard-Medium',
   semiBold: 'Pretendard-SemiBold',
   bold: 'Pretendard-Bold',
+  dosisMedium: 'Dosis-Medium',
+  dosisSemiBold: 'Dosis-SemiBold',
 };

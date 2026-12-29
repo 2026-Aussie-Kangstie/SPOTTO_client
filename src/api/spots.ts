@@ -105,7 +105,7 @@ export function withDetail(
     lng: detail.place.lng,
     category: detail.category,
     plateNumber: detail.host.plateNumber,
-    isMine: spot?.isMine ?? isMine,
+    isMine: (spot?.isMine ?? false) || isMine,
     placeName: detail.place.name,
     startsAt: detail.startsAt,
     endsAt: detail.endsAt,
