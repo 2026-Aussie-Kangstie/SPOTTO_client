@@ -18,4 +18,5 @@ export const Fonts = {
   bold: 'Pretendard-Bold',
   dosisMedium: 'Dosis-Medium',
   dosisSemiBold: 'Dosis-SemiBold',
+  dosisBold: 'Dosis-Bold',
 };
