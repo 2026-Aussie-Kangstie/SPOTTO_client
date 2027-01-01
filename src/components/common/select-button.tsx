@@ -26,8 +26,14 @@ export function SelectButton({
       onPress={onPress}
     >
       <View style={styles.textWrap}>
-        <Text style={styles.text}>{label}</Text>
-        {!!description && <Text style={styles.description}>{description}</Text>}
+        <Text style={[styles.text, selected && styles.selectedText]}>
+          {label}
+        </Text>
+        {!!description && (
+          <Text style={[styles.description, selected && styles.selectedText]}>
+            {description}
+          </Text>
+        )}
       </View>
       <View style={styles.iconWrap}>
         <Image
@@ -54,12 +60,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
   },
   icon: {
-    width: 120,
-    height: 43,
+    width: 112.5,
+    height: 40.3,
   },
   selected: {
     borderColor: Colors.primary[500],
-    backgroundColor: Colors.primary[500],
+    backgroundColor: Colors.primary[300],
   },
   pressed: {
     opacity: 0.7,
@@ -69,18 +75,23 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   text: {
-    color: "#444",
+    color: "#999",
     fontFamily: Fonts.dosisSemiBold,
     fontSize: 20,
+    lineHeight: 30,
+  },
+  selectedText: {
+    color: "#444",
   },
   description: {
-    color: "#666",
+    color: "#999",
     fontFamily: Fonts.dosisMedium,
     fontSize: 12,
+    lineHeight: 18,
   },
   iconWrap: {
-    paddingVertical: 12,
-    paddingHorizontal: 4,
+    width: 120,
+    height: 60,
     alignItems: 'center',
     justifyContent: 'center'
   }
