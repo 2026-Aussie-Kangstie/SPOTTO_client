@@ -109,7 +109,7 @@ const styles = StyleSheet.create({
   },
   label: {
     marginTop: 4,
-    fontFamily: Fonts.regular,
+    fontFamily: Fonts.dosisMedium,
     fontSize: 12,
   },
 });

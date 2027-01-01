@@ -114,7 +114,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#FFF",
     outlineStyle: "solid",
     outlineWidth: 0,
-    fontFamily: Fonts.medium,
+    fontFamily: Fonts.dosisMedium,
     fontSize: 16,
     includeFontPadding: false,
   },
@@ -150,7 +150,7 @@ const styles = StyleSheet.create({
   },
   insetLabel: {
     color: "#999",
-    fontFamily: Fonts.regular,
+    fontFamily: Fonts.dosisMedium,
     fontSize: 12,
   },
   insetInput: {
@@ -159,7 +159,7 @@ const styles = StyleSheet.create({
     outlineWidth: 0,
     padding: 0,
     color: "#000000",
-    fontFamily: Fonts.medium,
+    fontFamily: Fonts.dosisMedium,
     fontSize: 16,
     includeFontPadding: false,
   },

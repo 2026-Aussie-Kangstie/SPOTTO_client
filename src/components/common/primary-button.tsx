@@ -46,7 +46,7 @@ const styles = StyleSheet.create({
   },
   text: {
     color: "#444",
-    fontFamily: Fonts.semiBold,
+    fontFamily: Fonts.dosisSemiBold,
     fontSize: 16,
   },
   disabled: {
