@@ -121,6 +121,10 @@ export function withDetail(
   };
 }
 
+export function closeSpot(spotId: number) {
+  return request(`/spots/${spotId}`, { method: "DELETE" });
+}
+
 export type SpotRequestResult = {
   requestId: number;
   status: string;
