@@ -83,7 +83,6 @@ export function SpotRequestButton({
 const styles = StyleSheet.create({
   wrap: {
     alignSelf: "stretch",
-    marginTop: 8,
     gap: 8,
   },
   awaiting: {

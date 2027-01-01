@@ -27,9 +27,7 @@ export function PrimaryButton({ label, onPress, disabled, style }: Props) {
       onPress={onPress}
       accessibilityRole="button"
     >
-      <Text style={[styles.text, disabled && styles.disabledText]}>
-        {label}
-      </Text>
+      <Text style={styles.text}>{label}</Text>
     </Pressable>
   );
 }
@@ -50,10 +48,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   disabled: {
-    backgroundColor: "#eeeeee",
-  },
-  disabledText: {
-    color: "#999999",
+    backgroundColor: "#D9D9D9",
   },
   pressed: {
     opacity: 0.7,
