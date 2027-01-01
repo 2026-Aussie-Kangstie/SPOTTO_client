@@ -6,6 +6,7 @@ import {
   formatSpotTimeRange,
 } from "@/lib/spot-format";
 import BottomSheet, { BottomSheetScrollView } from "@gorhom/bottom-sheet";
+import { Image } from "expo-image";
 import { Ref, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { ScrollView } from "react-native-gesture-handler";
@@ -20,7 +21,10 @@ import { SpotRequestList } from "./spot-request-list";
 export const SHEET_PEEK_HEIGHT = 172;
 export const SHEET_HALF_HEIGHT = 467;
 
+const DETAIL_HEIGHT = 516;
+
 const SNAP_POINTS = [SHEET_PEEK_HEIGHT, SHEET_HALF_HEIGHT, "90%"];
+const DETAIL_SNAP_POINTS = [SHEET_PEEK_HEIGHT, DETAIL_HEIGHT, "90%"];
 
 const TABS = [
   { key: "local", label: "local", title: "Local" },
@@ -75,7 +79,9 @@ export function ActivitySheet({
     <BottomSheet
       ref={ref}
       index={0}
-      snapPoints={SNAP_POINTS}
+      snapPoints={
+        selectedSpot && !selectedPlace ? DETAIL_SNAP_POINTS : SNAP_POINTS
+      }
       enableDynamicSizing={false}
       keyboardBehavior="interactive"
       keyboardBlurBehavior="restore"
@@ -103,42 +109,59 @@ export function ActivitySheet({
           />
         ) : selectedSpot ? (
           <View style={styles.detail}>
-            <View style={styles.plateBox}>
-              <PlateBadge plateNumber={selectedSpot.plateNumber ?? ""} />
-            </View>
             <View style={styles.detailInfo}>
-              {!!selectedSpot.host?.nickname && (
-                <Text style={styles.hostName}>
-                  {selectedSpot.host.nickname}
-                </Text>
-              )}
-              <Text style={styles.detailTitle}>
-                {selectedSpot.title || CATEGORY_LABELS[selectedSpot.category]}
-              </Text>
-              {selectedSpot.memberCount !== undefined &&
-                selectedSpot.maxMembers !== undefined && (
-                  <Text style={styles.members}>
-                    {selectedSpot.memberCount}/{selectedSpot.maxMembers} people
-                  </Text>
-                )}
-              {selectedSpot.startsAt && (
-                <View style={styles.schedule}>
-                  <Text style={styles.scheduleText}>
-                    {formatSpotDate(selectedSpot.startsAt).toUpperCase()}
-                  </Text>
-                  <Text style={styles.scheduleText}>
-                    {formatSpotTimeRange(
-                      selectedSpot.startsAt,
-                      selectedSpot.endsAt,
-                    )}
-                  </Text>
+              <View style={styles.plateBox}>
+                <View style={styles.carArea}>
+                  <Image
+                    source={require("@/assets/icon/SPORT.svg")}
+                    style={styles.car}
+                  />
                 </View>
-              )}
-              {!!selectedSpot.placeName && (
-                <Text style={styles.scheduleText}>
-                  {selectedSpot.placeName}
-                </Text>
-              )}
+                <PlateBadge
+                  plateNumber={selectedSpot.plateNumber ?? ""}
+                  hideCar
+                />
+              </View>
+              <View style={styles.detailText}>
+                <View style={styles.textGroup}>
+                  {!!selectedSpot.host?.nickname && (
+                    <Text style={styles.smallText}>
+                      {selectedSpot.host.nickname}
+                    </Text>
+                  )}
+                  <Text style={styles.detailTitle}>
+                    {selectedSpot.title ||
+                      CATEGORY_LABELS[selectedSpot.category]}
+                  </Text>
+                  {selectedSpot.memberCount !== undefined &&
+                    selectedSpot.maxMembers !== undefined && (
+                      <Text style={styles.smallText}>
+                        {selectedSpot.memberCount}/{selectedSpot.maxMembers}{" "}
+                        people
+                      </Text>
+                    )}
+                </View>
+                <View style={styles.textGroup}>
+                  {selectedSpot.startsAt && (
+                    <>
+                      <Text style={styles.scheduleText}>
+                        {formatSpotDate(selectedSpot.startsAt).toUpperCase()}
+                      </Text>
+                      <Text style={styles.scheduleText}>
+                        {formatSpotTimeRange(
+                          selectedSpot.startsAt,
+                          selectedSpot.endsAt,
+                        )}
+                      </Text>
+                    </>
+                  )}
+                  {!!selectedSpot.placeName && (
+                    <Text style={styles.scheduleText}>
+                      {selectedSpot.placeName}
+                    </Text>
+                  )}
+                </View>
+              </View>
               {!!selectedSpot.description && (
                 <Text style={styles.description}>
                   {selectedSpot.description}
@@ -357,51 +380,63 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   plateBox: {
+    alignItems: "center",
+    gap: 4,
     paddingHorizontal: 8,
     paddingBottom: 8,
     borderWidth: 1,
     borderColor: "#D9D9D9",
     borderRadius: 4,
   },
-  detail: {
+  carArea: {
+    width: 120,
+    height: 60,
     alignItems: "center",
-    gap: 16,
-    paddingTop: 8,
+    justifyContent: "center",
+  },
+  car: {
+    width: 112.5,
+    height: 40.3,
+  },
+  detail: {
+    gap: 53,
   },
   detailInfo: {
     alignItems: "center",
-    gap: 4,
+    gap: 20,
   },
-  members: {
-    color: "#666",
-    fontFamily: Fonts.dosisMedium,
-    fontSize: 14,
+  detailText: {
+    alignItems: "center",
+    gap: 12,
   },
-  schedule: {
+  textGroup: {
     alignItems: "center",
     gap: 4,
   },
-  scheduleText: {
-    color: "#999",
-    fontFamily: Fonts.dosisMedium,
-    fontSize: 16,
-  },
-  description: {
-    marginTop: 12,
-    color: "#444",
-    fontFamily: Fonts.dosisMedium,
-    fontSize: 14,
-    textAlign: "center",
-  },
-  hostName: {
+  smallText: {
     color: "#666",
     fontFamily: Fonts.dosisMedium,
-    fontSize: 16,
+    fontSize: 14,
+    lineHeight: 21,
   },
   detailTitle: {
     color: "#444",
     fontFamily: Fonts.dosisSemiBold,
     fontSize: 20,
+    lineHeight: 30,
+  },
+  scheduleText: {
+    color: "#999",
+    fontFamily: Fonts.dosisMedium,
+    fontSize: 16,
+    lineHeight: 24,
+  },
+  description: {
+    color: "#666",
+    fontFamily: Fonts.dosisMedium,
+    fontSize: 16,
+    lineHeight: 24,
+    textAlign: "center",
   },
   empty: {
     color: "#999",
