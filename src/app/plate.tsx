@@ -72,6 +72,10 @@ export default function PlateScreen() {
               },
             ]}
           >
+            <Image
+              source={require("@/assets/images/plate-frame.png")}
+              style={styles.plateFrame}
+            />
             <View style={styles.plateInner}>
               {plate.map((part, index) => (
                 <Text key={index} style={styles.plateText}>
@@ -126,17 +130,18 @@ const styles = StyleSheet.create({
     marginTop: 144,
     paddingHorizontal: 20,
     alignItems: "center",
-    gap: 22,
+    gap: 12,
   },
   title: {
     color: Colors.primary[500],
     fontFamily: Fonts.dosisSemiBold,
     fontSize: 32,
+    lineHeight: 40,
     textAlign: "center",
   },
   note: {
     color: "#444",
-    fontFamily: Fonts.dosisMedium,
+    fontFamily: Fonts.regular,
     fontSize: 16,
     textAlign: "center",
   },
@@ -151,23 +156,26 @@ const styles = StyleSheet.create({
   },
   plate: {
     width: 260,
-    padding: 4,
-    backgroundColor: Colors.primary[500],
+    height: 90,
+    justifyContent: "center",
+  },
+  plateFrame: {
+    position: "absolute",
+    width: 260,
+    height: 90,
   },
   plateInner: {
-    height: 80,
-    padding: 12,
-    borderWidth: 2,
-    borderColor: Colors.primary[900],
+    paddingHorizontal: 40,
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
-    gap: 20,
+    justifyContent: "space-between",
   },
   plateText: {
     color: Colors.primary[900],
     fontFamily: Fonts.dosisBold,
     fontSize: 48,
+    includeFontPadding: false,
+    transform: [{ translateY: -2 }],
   },
   error: {
     color: "#FF6435",
