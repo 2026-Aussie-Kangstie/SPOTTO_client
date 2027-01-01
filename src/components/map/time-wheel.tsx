@@ -222,7 +222,7 @@ const styles = StyleSheet.create({
   },
   itemText: {
     color: "#999",
-    fontFamily: Fonts.medium,
+    fontFamily: Fonts.dosisSemiBold,
     fontSize: 24,
   },
   itemSelected: {

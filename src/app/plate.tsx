@@ -130,13 +130,13 @@ const styles = StyleSheet.create({
   },
   title: {
     color: Colors.primary[500],
-    fontFamily: Fonts.semiBold,
+    fontFamily: Fonts.dosisSemiBold,
     fontSize: 32,
     textAlign: "center",
   },
   note: {
     color: "#444",
-    fontFamily: Fonts.regular,
+    fontFamily: Fonts.dosisMedium,
     fontSize: 16,
     textAlign: "center",
   },
@@ -166,7 +166,7 @@ const styles = StyleSheet.create({
   },
   plateText: {
     color: Colors.primary[900],
-    fontFamily: Fonts.bold,
+    fontFamily: Fonts.dosisBold,
     fontSize: 48,
   },
   error: {

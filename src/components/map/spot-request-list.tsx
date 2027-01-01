@@ -114,7 +114,7 @@ const styles = StyleSheet.create({
   nickname: {
     flex: 1,
     color: "#444",
-    fontFamily: Fonts.semiBold,
+    fontFamily: Fonts.dosisSemiBold,
     fontSize: 16,
   },
   actions: {
@@ -137,7 +137,7 @@ const styles = StyleSheet.create({
   },
   buttonText: {
     color: "#444",
-    fontFamily: Fonts.semiBold,
+    fontFamily: Fonts.dosisMedium,
     fontSize: 12,
   },
 });

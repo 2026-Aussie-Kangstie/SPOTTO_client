@@ -68,7 +68,7 @@ const styles = StyleSheet.create({
   },
   digit: {
     color: "#444",
-    fontFamily: Fonts.medium,
+    fontFamily: Fonts.dosisMedium,
     fontSize: 32,
     includeFontPadding: false,
   },

@@ -119,6 +119,7 @@ export default function SignupScreen() {
                 note={
                   "Use a combination of uppercase, lowercase letters, numbers, and special characters."
                 }
+                noteStyle={styles.passwordNote}
                 secure={true}
               />
               <InputField
@@ -174,13 +175,16 @@ const styles = StyleSheet.create({
   },
   title: {
     color: Colors.primary[500],
-    fontFamily: Fonts.semiBold,
+    fontFamily: Fonts.dosisSemiBold,
     fontSize: 32,
   },
   titleNote: {
     color: "#444",
-    fontFamily: Fonts.regular,
+    fontFamily: Fonts.dosisMedium,
     fontSize: 16,
+  },
+  passwordNote: {
+    fontFamily: Fonts.dosisMedium,
   },
   wrapInputPassword: {
     alignItems: "flex-start",

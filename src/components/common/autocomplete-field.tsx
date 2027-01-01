@@ -134,7 +134,7 @@ const styles = StyleSheet.create({
   },
   optionText: {
     color: "#666",
-    fontFamily: Fonts.medium,
+    fontFamily: Fonts.dosisMedium,
     fontSize: 16,
   },
   empty: {

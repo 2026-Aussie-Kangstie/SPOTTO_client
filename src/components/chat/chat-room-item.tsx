@@ -118,22 +118,22 @@ const styles = StyleSheet.create({
   title: {
     flexShrink: 1,
     color: "#444",
-    fontFamily: Fonts.semiBold,
+    fontFamily: Fonts.dosisSemiBold,
     fontSize: 16,
   },
   count: {
     color: "#444",
-    fontFamily: Fonts.regular,
+    fontFamily: Fonts.dosisMedium,
     fontSize: 14,
   },
   time: {
     color: "#888",
-    fontFamily: Fonts.regular,
+    fontFamily: Fonts.dosisMedium,
     fontSize: 12,
   },
   message: {
     color: "#444",
-    fontFamily: Fonts.regular,
+    fontFamily: Fonts.dosisMedium,
     fontSize: 14,
   },
 });

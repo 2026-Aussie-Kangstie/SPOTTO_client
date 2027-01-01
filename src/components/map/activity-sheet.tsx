@@ -118,10 +118,7 @@ export function ActivitySheet({
               {selectedSpot.memberCount !== undefined &&
                 selectedSpot.maxMembers !== undefined && (
                   <Text style={styles.members}>
-                    <Text style={styles.membersCount}>
-                      {selectedSpot.memberCount}/{selectedSpot.maxMembers}
-                    </Text>{" "}
-                    people
+                    {selectedSpot.memberCount}/{selectedSpot.maxMembers} people
                   </Text>
                 )}
               {selectedSpot.startsAt && (
@@ -310,7 +307,7 @@ const styles = StyleSheet.create({
   },
   toggleText: {
     color: "#444",
-    fontFamily: Fonts.semiBold,
+    fontFamily: Fonts.dosisSemiBold,
     fontSize: 16,
   },
   filterArea: {
@@ -318,7 +315,7 @@ const styles = StyleSheet.create({
   },
   title: {
     color: "#444",
-    fontFamily: Fonts.semiBold,
+    fontFamily: Fonts.dosisSemiBold,
     fontSize: 20,
     lineHeight: 24,
   },
@@ -376,12 +373,9 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   members: {
-    color: "#444",
-    fontFamily: Fonts.regular,
-    fontSize: 16,
-  },
-  membersCount: {
-    fontFamily: Fonts.bold,
+    color: "#666",
+    fontFamily: Fonts.dosisMedium,
+    fontSize: 14,
   },
   schedule: {
     alignItems: "center",
@@ -389,25 +383,25 @@ const styles = StyleSheet.create({
   },
   scheduleText: {
     color: "#999",
-    fontFamily: Fonts.regular,
+    fontFamily: Fonts.dosisMedium,
     fontSize: 16,
   },
   description: {
     marginTop: 12,
     color: "#444",
-    fontFamily: Fonts.regular,
+    fontFamily: Fonts.dosisMedium,
     fontSize: 14,
     textAlign: "center",
   },
   hostName: {
     color: "#666",
-    fontFamily: Fonts.regular,
+    fontFamily: Fonts.dosisMedium,
     fontSize: 16,
   },
   detailTitle: {
     color: "#444",
-    fontFamily: Fonts.semiBold,
-    fontSize: 24,
+    fontFamily: Fonts.dosisSemiBold,
+    fontSize: 20,
   },
   empty: {
     color: "#999",

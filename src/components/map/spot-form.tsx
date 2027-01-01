@@ -317,7 +317,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     backgroundColor: "#FFF",
     color: "#444",
-    fontFamily: Fonts.medium,
+    fontFamily: Fonts.dosisMedium,
     fontSize: 16,
     outlineWidth: 0,
     includeFontPadding: false,
@@ -348,7 +348,7 @@ const styles = StyleSheet.create({
   },
   timeLabel: {
     color: "#888",
-    fontFamily: Fonts.medium,
+    fontFamily: Fonts.dosisSemiBold,
     fontSize: 16,
   },
   timeText: {
@@ -388,7 +388,7 @@ const styles = StyleSheet.create({
   },
   chipText: {
     color: "#444",
-    fontFamily: Fonts.semiBold,
+    fontFamily: Fonts.dosisSemiBold,
     fontSize: 16,
   },
   seaterField: {

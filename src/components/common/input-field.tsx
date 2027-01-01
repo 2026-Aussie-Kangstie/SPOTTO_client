@@ -1,6 +1,13 @@
 import { Colors, Fonts } from "@/constants/theme";
 import { useState } from "react";
-import { StyleSheet, Text, TextInput, View } from "react-native";
+import {
+  StyleProp,
+  StyleSheet,
+  Text,
+  TextInput,
+  TextStyle,
+  View,
+} from "react-native";
 
 interface InputFieldProps {
   label: string;
@@ -8,6 +15,7 @@ interface InputFieldProps {
   value: string;
   setter: (text: string) => void;
   note?: string;
+  noteStyle?: StyleProp<TextStyle>;
   error?: string;
   secure?: boolean;
   disabled?: boolean;
@@ -24,6 +32,7 @@ export function InputField({
   value,
   setter,
   note,
+  noteStyle,
   error,
   secure = false,
   disabled = false,
@@ -73,7 +82,7 @@ export function InputField({
           <Text style={styles.insetLabel}>{label}</Text>
           {input}
         </View>
-        {error ? <Text style={styles.error}>{error}</Text> : null}
+        {error ? <Text style={styles.insetError}>{error}</Text> : null}
       </View>
     );
   }
@@ -83,7 +92,7 @@ export function InputField({
       <Text style={styles.stackedLabel}>{label}</Text>
       <View style={styles.inputNoticeWrap}>
         {input}
-        {note ? <Text style={styles.notice}>{note}</Text> : null}
+        {note ? <Text style={[styles.notice, noteStyle]}>{note}</Text> : null}
         {error ? <Text style={styles.error}>{error}</Text> : null}
       </View>
     </View>
@@ -114,7 +123,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#FFF",
     outlineStyle: "solid",
     outlineWidth: 0,
-    fontFamily: Fonts.medium,
+    fontFamily: Fonts.dosisMedium,
     fontSize: 16,
     includeFontPadding: false,
   },
@@ -148,9 +157,14 @@ const styles = StyleSheet.create({
     borderColor: "#D9D9D9",
     borderRadius: 12,
   },
+  insetError: {
+    color: "#FF6435",
+    fontFamily: Fonts.dosisMedium,
+    fontSize: 14,
+  },
   insetLabel: {
     color: "#999",
-    fontFamily: Fonts.regular,
+    fontFamily: Fonts.dosisMedium,
     fontSize: 12,
   },
   insetInput: {
@@ -159,7 +173,7 @@ const styles = StyleSheet.create({
     outlineWidth: 0,
     padding: 0,
     color: "#000000",
-    fontFamily: Fonts.medium,
+    fontFamily: Fonts.dosisMedium,
     fontSize: 16,
     includeFontPadding: false,
   },

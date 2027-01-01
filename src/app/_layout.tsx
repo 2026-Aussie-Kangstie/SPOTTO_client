@@ -15,6 +15,7 @@ export default function RootLayout() {
     "Pretendard-Bold": require("@/assets/fonts/Pretendard/Pretendard-Bold.otf"),
     "Dosis-Medium": require("@/assets/fonts/Dosis/Dosis-Medium.ttf"),
     "Dosis-SemiBold": require("@/assets/fonts/Dosis/Dosis-SemiBold.ttf"),
+    "Dosis-Bold": require("@/assets/fonts/Dosis/Dosis-Bold.ttf"),
   });
 
   const isReady = loaded || !!error;

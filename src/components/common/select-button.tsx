@@ -70,12 +70,12 @@ const styles = StyleSheet.create({
   },
   text: {
     color: "#444",
-    fontFamily: Fonts.medium,
+    fontFamily: Fonts.dosisSemiBold,
     fontSize: 20,
   },
   description: {
     color: "#666",
-    fontFamily: Fonts.regular,
+    fontFamily: Fonts.dosisMedium,
     fontSize: 12,
   },
   iconWrap: {
