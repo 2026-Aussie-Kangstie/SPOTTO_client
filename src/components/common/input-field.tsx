@@ -82,7 +82,7 @@ export function InputField({
           <Text style={styles.insetLabel}>{label}</Text>
           {input}
         </View>
-        {error ? <Text style={styles.error}>{error}</Text> : null}
+        {error ? <Text style={styles.insetError}>{error}</Text> : null}
       </View>
     );
   }
@@ -156,6 +156,11 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#D9D9D9",
     borderRadius: 12,
+  },
+  insetError: {
+    color: "#FF6435",
+    fontFamily: Fonts.dosisMedium,
+    fontSize: 14,
   },
   insetLabel: {
     color: "#999",
