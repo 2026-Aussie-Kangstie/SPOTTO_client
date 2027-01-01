@@ -64,12 +64,12 @@ const styles = StyleSheet.create({
   },
   title: {
     color: Colors.primary[500],
-    fontFamily: Fonts.semiBold,
+    fontFamily: Fonts.dosisSemiBold,
     fontSize: 32,
   },
   note: {
     color: "#444",
     fontSize: 16,
-    fontFamily: Fonts.regular,
+    fontFamily: Fonts.dosisMedium,
   },
 });

@@ -168,12 +168,12 @@ const styles = StyleSheet.create({
   },
   title: {
     color: Colors.primary[500],
-    fontFamily: Fonts.semiBold,
+    fontFamily: Fonts.dosisSemiBold,
     fontSize: 32,
   },
   titleNote: {
     color: "#444",
-    fontFamily: Fonts.regular,
+    fontFamily: Fonts.dosisMedium,
     fontSize: 16,
   },
   wrapInput: {
@@ -191,12 +191,12 @@ const styles = StyleSheet.create({
   },
   text: {
     fontSize: 16,
-    fontFamily: Fonts.regular,
+    fontFamily: Fonts.dosisMedium,
     color: "#999",
   },
   linkText: {
     fontSize: 16,
-    fontFamily: Fonts.regular,
+    fontFamily: Fonts.dosisSemiBold,
     color: "#0090E9",
   },
   loginWrap: {
@@ -237,7 +237,7 @@ const styles = StyleSheet.create({
   },
   btnSignupText: {
     color: Colors.primary[500],
-    fontFamily: Fonts.semiBold,
+    fontFamily: Fonts.dosisSemiBold,
     fontSize: 16,
   },
   btnWrap: {
