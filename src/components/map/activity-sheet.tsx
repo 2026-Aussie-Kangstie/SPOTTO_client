@@ -118,10 +118,7 @@ export function ActivitySheet({
               {selectedSpot.memberCount !== undefined &&
                 selectedSpot.maxMembers !== undefined && (
                   <Text style={styles.members}>
-                    <Text style={styles.membersCount}>
-                      {selectedSpot.memberCount}/{selectedSpot.maxMembers}
-                    </Text>{" "}
-                    people
+                    {selectedSpot.memberCount}/{selectedSpot.maxMembers} people
                   </Text>
                 )}
               {selectedSpot.startsAt && (
@@ -376,12 +373,9 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   members: {
-    color: "#444",
+    color: "#666",
     fontFamily: Fonts.dosisMedium,
-    fontSize: 16,
-  },
-  membersCount: {
-    fontFamily: Fonts.dosisBold,
+    fontSize: 14,
   },
   schedule: {
     alignItems: "center",
@@ -407,7 +401,7 @@ const styles = StyleSheet.create({
   detailTitle: {
     color: "#444",
     fontFamily: Fonts.dosisSemiBold,
-    fontSize: 24,
+    fontSize: 20,
   },
   empty: {
     color: "#999",
