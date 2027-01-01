@@ -75,12 +75,12 @@ const styles = StyleSheet.create({
   },
   name: {
     color: "#444",
-    fontFamily: Fonts.semiBold,
+    fontFamily: Fonts.dosisSemiBold,
     fontSize: 20,
   },
   address: {
     color: "#999",
-    fontFamily: Fonts.regular,
+    fontFamily: Fonts.dosisMedium,
     fontSize: 14,
   },
   plusWrap: {

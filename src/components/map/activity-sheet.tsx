@@ -310,7 +310,7 @@ const styles = StyleSheet.create({
   },
   toggleText: {
     color: "#444",
-    fontFamily: Fonts.semiBold,
+    fontFamily: Fonts.dosisSemiBold,
     fontSize: 16,
   },
   filterArea: {
@@ -318,7 +318,7 @@ const styles = StyleSheet.create({
   },
   title: {
     color: "#444",
-    fontFamily: Fonts.semiBold,
+    fontFamily: Fonts.dosisSemiBold,
     fontSize: 20,
     lineHeight: 24,
   },
@@ -377,11 +377,11 @@ const styles = StyleSheet.create({
   },
   members: {
     color: "#444",
-    fontFamily: Fonts.regular,
+    fontFamily: Fonts.dosisMedium,
     fontSize: 16,
   },
   membersCount: {
-    fontFamily: Fonts.bold,
+    fontFamily: Fonts.dosisBold,
   },
   schedule: {
     alignItems: "center",
@@ -389,24 +389,24 @@ const styles = StyleSheet.create({
   },
   scheduleText: {
     color: "#999",
-    fontFamily: Fonts.regular,
+    fontFamily: Fonts.dosisMedium,
     fontSize: 16,
   },
   description: {
     marginTop: 12,
     color: "#444",
-    fontFamily: Fonts.regular,
+    fontFamily: Fonts.dosisMedium,
     fontSize: 14,
     textAlign: "center",
   },
   hostName: {
     color: "#666",
-    fontFamily: Fonts.regular,
+    fontFamily: Fonts.dosisMedium,
     fontSize: 16,
   },
   detailTitle: {
     color: "#444",
-    fontFamily: Fonts.semiBold,
+    fontFamily: Fonts.dosisSemiBold,
     fontSize: 24,
   },
   empty: {

@@ -63,7 +63,7 @@ const styles = StyleSheet.create({
   },
   title: {
     color: "#444",
-    fontFamily: Fonts.semiBold,
+    fontFamily: Fonts.dosisSemiBold,
     fontSize: 16,
   },
   schedule: {
@@ -72,12 +72,12 @@ const styles = StyleSheet.create({
   },
   nickname: {
     color: "#444",
-    fontFamily: Fonts.regular,
+    fontFamily: Fonts.dosisMedium,
     fontSize: 12,
   },
   detail: {
     color: "#444",
-    fontFamily: Fonts.regular,
+    fontFamily: Fonts.dosisMedium,
     fontSize: 14,
   },
 });
